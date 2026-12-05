@@ -21,12 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
         '8': '/img/formation/8Autiamte.png'
     };
 
-    // Meses navegables del calendario
-    const VIEW_YEAR = 2026;
-    const MIN_MONTH = 9;
-    const MAX_MONTH = 11;
-    let viewYear = VIEW_YEAR;
-    let viewMonth = MIN_MONTH;
+    // Meses navegables: del primer al último mes con clases en cursos.csv (índice absoluto año*12+mes)
+    const monthIdx = d => d.getFullYear() * 12 + d.getMonth();
+    let minM = 0, maxM = 0, viewM = 0, viewYear = 0, viewMonth = 0;
+    function setView(m) { viewM = m; viewYear = Math.floor(m / 12); viewMonth = m % 12; }
 
     let coursesData = [];
     let syllabusData = [];
@@ -52,10 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Calcular fechas de clases para cada curso
             computedCourses = coursesData.map(course => {
-                const startDate = parseDateStr(course['INICIO']);
-                const targetDays = getTargetDaysOfWeek(course['DIAS']);
-                const numClasses = (course['N°'] === '7' || course['N°'] === '8') ? 4 : 8;
-                const classDates = calculateClassDates(startDate, targetDays, numClasses);
+                // FECHAS_CLASES (del sheet, ya salta feriados) manda; si no hay, se calculan desde INICIO y DIAS
+                const fechas = course['FECHAS_CLASES'];
+                const classDates = fechas
+                    ? fechas.split(',').map(f => new Date(f.trim() + 'T00:00:00'))
+                    : calculateClassDates(parseDateStr(course['INICIO']), getTargetDaysOfWeek(course['DIAS']), parseInt(course['NRO CLASES'], 10) || 8);
+                const numClasses = classDates.length;
                 const colorClass = COURSE_COLORS[course['N°']] || 'course-default';
                 
                 return {
@@ -65,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     numClasses
                 };
             });
+
+            const months = computedCourses.flatMap(cc => cc.dates).map(monthIdx);
+            minM = Math.min(...months); maxM = Math.max(...months);
+            setView(minM);
 
             // Registrar controladores de los botones globales de selección
             setupGlobalSelectors();
@@ -316,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateDashboard();
     }
 
-    // Salta al mes de la primera clase de la selección (los inicios van de agosto a octubre)
+    // Salta al mes de la primera clase de la selección
     function goToFirstClassMonth() {
         const dates = computedCourses
             .filter(cc => activeCourseIds.includes(cc.course['N°']))
@@ -324,8 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(Boolean)
             .sort((a, b) => a - b);
         if (dates.length) {
-            viewYear = VIEW_YEAR;
-            viewMonth = Math.min(Math.max(dates[0].getMonth(), MIN_MONTH), MAX_MONTH);
+            setView(Math.min(Math.max(monthIdx(dates[0]), minM), maxM));
         }
     }
 
@@ -337,14 +340,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const btnPrev = document.getElementById('btn-prev-month');
         const btnNext = document.getElementById('btn-next-month');
-        if (btnPrev) btnPrev.disabled = viewMonth <= MIN_MONTH;
-        if (btnNext) btnNext.disabled = viewMonth >= MAX_MONTH;
+        if (btnPrev) btnPrev.disabled = viewM <= minM;
+        if (btnNext) btnNext.disabled = viewM >= maxM;
     }
 
     function shiftMonth(delta) {
-        const next = viewMonth + delta;
-        if (next < MIN_MONTH || next > MAX_MONTH) return;
-        viewMonth = next;
+        const next = viewM + delta;
+        if (next < minM || next > maxM) return;
+        setView(next);
         updateDashboard();
     }
 

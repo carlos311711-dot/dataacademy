@@ -1,21 +1,23 @@
-N°,CURSO,DIAS,HORARIO,INICIO,Copy flyer,EDICION,Validacion Inicio,NOMBRE CLASSROOM,INSTRUCTOR
-3,Power BI for Data Analyst,LUNES - MIÉRCOLES,8:00 A 11:00 PM,10/11/2026,"Inicio: 10 de noviembre
-* Días: Lunes - Miércoles
-* Hora: 8:00 A 11:00 PM",5,Correcto,5-POWER BI FOR DATA ANALYST,JORDAN DE LA CRUZ
-6,Python for Data Analyst,MARTES-JUEVES,8:00 A 11:00 PM,09/11/2026,"Inicio: 09 de noviembre
-* Días: Martes-Jueves
-* Hora: 8:00 A 11:00 PM",5,Correcto,5-PYTHON FOR DATA ANALYST,DANIEL SURICHAQUE
+N°,CURSO,DIAS,HORARIO,INICIO,NRO CLASES,FECHAS_CLASES,Copy flyer,EDICION,NOMBRE CLASSROOM,INSTRUCTOR
 5,Excel for Data Analyst,VIERNES - SÁBADO,"VIE: 8:00 A 11:00 PM
- SÁB: 6:00 A 9:00 PM",06/11/2026,"Inicio: 06 de noviembre
+ SÁB: 6:00 A 9:00 PM",11/12/2026,8,"2026-12-11,2026-12-12,2026-12-18,2026-12-19,2026-12-26,2027-01-08,2027-01-09,2027-01-15","Inicio: 11 de diciembre
 * Días: Viernes - Sábado
 * Hora: VIE: 8:00 A 11:00 PM
- SÁB: 6:00 A 9:00 PM",5,Correcto,5-EXCEL FOR DATA ANALYST,DANIEL SURICHAQUE
-1,SQL for Data Analyst,MARTES-JUEVES,8:00 A 11:00 PM,01/12/2026,"Inicio: 01 de diciembre
-* Días: Martes-Jueves
-* Hora: 8:00 A 11:00 PM",6,Correcto,6-SQL FOR DATA ANALYST,CHRISTIAN CONDORI
-7,Proyecto Data Analyst End-to-End,LUNES - MIÉRCOLES,8:00 A 11:00 PM,02/11/2026,"Inicio: 02 de noviembre
+ SÁB: 6:00 A 9:00 PM",6,6-EXCEL FOR DATA ANALYST 2.0,DANIEL SURICHAQUE
+8,Power Automate for Data Analyst,LUNES - MIÉRCOLES,8:00 A 11:00 PM,14/12/2026,4,,"Inicio: 14 de diciembre
 * Días: Lunes - Miércoles
-* Hora: 8:00 A 11:00 PM",4,Correcto,4-Proyecto Data Analyst End-to-End,JHON VELASQUE
-8,Power Automate for Data Analyst,LUNES - MIÉRCOLES,8:00 A 11:00 PM,19/10/2026,"Inicio: 19 de octubre
+* Hora: 8:00 A 11:00 PM",5,5-POWER AUTOMATE FOR DATA ANALYST,JHON VELASQUE
+1,SQL for Data Analyst,MARTES - JUEVES,8:00 A 11:00 PM,15/12/2026,8,"2026-12-15,2026-12-17,2026-12-22,2026-12-29,2027-01-05,2027-01-07,2027-01-12,2027-01-14","Inicio: 15 de diciembre
+* Días: Martes - Jueves
+* Hora: 8:00 A 11:00 PM",6,6-SQL FOR DATA ANALYST,CRISTHIAN CONDORI
+7,Proyecto Data Analyst End-to-End,LUNES - MIÉRCOLES,8:00 A 11:00 PM,28/12/2026,4,,"Inicio: 28 de diciembre
 * Días: Lunes - Miércoles
-* Hora: 8:00 A 11:00 PM",4,Correcto,4-Power Automate for Data Analyst,JHON VELASQUE
+* Hora: 8:00 A 11:00 PM",5,5-PROYECTO DATA ANALYST (END-TO-END),JHON VELASQUE
+6,Python for Data Analyst,MARTES - JUEVES,8:00 A 11:00 PM,26/01/2027,8,"2027-01-26,2027-01-28,2027-02-02,2027-02-04,2027-02-09,2027-02-11,2027-02-16,2027-02-18","Inicio: 26 de enero
+* Días: Martes - Jueves
+* Hora: 8:00 A 11:00 PM",6,6-PYTHON FOR DATA ANALYST,CRISTHIAN CONDORI
+3,Power BI for Data Analyst,VIERNES - SÁBADO,"VIE: 8:00 A 11:00 PM
+ SÁB: 6:00 A 9:00 PM",29/01/2027,8,"2027-01-29,2027-01-30,2027-02-05,2027-02-06,2027-02-12,2027-02-13,2027-02-19,2027-02-20","Inicio: 29 de enero
+* Días: Viernes - Sábado
+* Hora: VIE: 8:00 A 11:00 PM
+ SÁB: 6:00 A 9:00 PM",6,6-POWER BI FOR DATA ANALYST,DANIEL SURICHAQUE
