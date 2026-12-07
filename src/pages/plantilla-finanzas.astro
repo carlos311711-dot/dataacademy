@@ -1,0 +1,550 @@
+---
+// =========================================================================
+// CONFIGURACIÓN RÁPIDA DE COMPRA (CULQI)
+// Reemplaza CULQI_PAYMENT_LINK por tu Link de Pago real de CulqiPanel
+// =========================================================================
+const CULQI_PAYMENT_LINK = 'https://express.culqi.com/pago/DE8703A066';
+const PRECIO_SOLES = '39.90';
+const PRECIO_REGULAR = '79.90';
+const PRECIO_USD = '10.90';
+const WHATSAPP_SOPORTE = 'https://wa.me/51999999999?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Plantilla%20de%20Finanzas';
+---
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Plantilla de Finanzas Automatizada (Personal + Pareja) — Data Academy</title>
+  <meta
+    name="description"
+    content="Controla tus finanzas personales y en pareja en piloto automático desde tu Google Drive. Lee tus correos de Yape, Plin, BCP, BBVA, Interbank y Scotiabank."
+  />
+  <script is:inline src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script is:inline>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            pastel: {
+              bg: '#F6F7F9',
+              card: '#FFFFFF',
+              border: '#E2E8F0',
+              ink: '#0F172A',
+              muted: '#475569',
+              teal: '#0F766E',
+              tealSoft: '#CCFBF1',
+              sage: '#15803D',
+              sageSoft: '#DCFCE7',
+              slate: '#334155',
+              slateSoft: '#E2E8F0',
+              sand: '#B45309',
+              sandSoft: '#FEF3C7',
+              terra: '#C25E3E',
+              terraSoft: '#FDE6D8',
+              sky: '#0369A1',
+              skySoft: '#E0F2FE',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #F6F7F9;
+      color: #0F172A;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-pastel-tealSoft selection:text-pastel-ink">
+
+  <!-- TOP BAR -->
+  <div class="bg-pastel-ink text-white text-center text-xs sm:text-sm py-2.5 px-4 font-medium">
+    ✨ <span class="font-bold text-pastel-tealSoft">Edición Especial:</span> Incluye versión <b>Personal V3</b> + <b>Pareja V2.0</b> por pago único de <span class="underline font-bold">S/ {PRECIO_SOLES}</span>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 glass border-b border-pastel-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-pastel-tealSoft text-pastel-teal flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+            <path d="M16 12h.01"></path>
+            <path d="M2 10h20"></path>
+          </svg>
+        </div>
+        <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">
+          Finanzas <span class="text-pastel-teal">Automatizadas</span>
+        </span>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-pastel-muted">
+        <a href="#flujo-bancos" class="hover:text-pastel-teal transition">Flujo automático</a>
+        <a href="#versiones" class="hover:text-pastel-teal transition">Personal + Pareja</a>
+        <a href="#incluye" class="hover:text-pastel-teal transition">Qué incluye</a>
+        <a href="#faq" class="hover:text-pastel-teal transition">Preguntas</a>
+      </nav>
+
+      <a
+        href="#comprar"
+        class="px-4 py-2 rounded-full bg-pastel-teal text-white text-xs sm:text-sm font-bold shadow-sm hover:opacity-90 transition shrink-0"
+      >
+        Obtener por S/ {PRECIO_SOLES} →
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 lg:pt-16 lg:pb-20">
+    <div class="grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pastel-skySoft text-pastel-sky text-xs font-bold">
+          <span>🔒 100% en tu Google Drive · Sin suscripciones mensuales</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-pastel-ink">
+          Ordena tu dinero en <span class="text-pastel-teal">piloto automático</span> — solo o en pareja
+        </h1>
+
+        <p class="text-sm sm:text-base text-pastel-muted leading-relaxed">
+          Cada vez que pagas con <b>Yape, Plin o tus tarjetas</b> (<b>BCP, BBVA, Interbank, Scotiabank</b>), tu correo de confirmación se lee automáticamente, se clasifica y aparece al instante en tu <b>App Web móvil y Dashboard en PC</b>.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <a
+            href={CULQI_PAYMENT_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-7 py-4 rounded-2xl bg-pastel-teal text-white font-extrabold text-sm sm:text-base text-center shadow-lg shadow-teal-700/20 hover:brightness-105 transition"
+          >
+            Comprar ahora por S/ {PRECIO_SOLES} →
+          </a>
+          <a
+            href="#flujo-bancos"
+            class="px-6 py-4 rounded-2xl bg-white border border-pastel-border font-bold text-sm text-pastel-ink text-center hover:border-pastel-teal transition"
+          >
+            Ver cómo funciona
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-pastel-muted font-medium">
+          <span>✅ Pago único de por vida</span>
+          <span>✅ Versión Personal + Pareja</span>
+          <span>✅ Funciona en PC, Android y iPhone</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PREVIEW MOCKUP -->
+      <div class="lg:col-span-6">
+        <div class="bg-white rounded-3xl border border-pastel-border shadow-xl shadow-slate-200/70 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pastel-border pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-pastel-tealSoft text-pastel-teal flex items-center justify-center font-bold text-sm">
+                S/
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-pastel-ink">App Web · Finanzas V3</div>
+                <div class="text-[10px] text-pastel-sage font-semibold">● Sincronizado con Gmail hace 2 min</div>
+              </div>
+            </div>
+            <div class="flex gap-1 text-[10px] font-bold">
+              <button onclick="switchDemo('resumen')" id="demo-btn-resumen" class="demo-tab px-2.5 py-1 rounded-full bg-pastel-teal text-white transition">Resumen</button>
+              <button onclick="switchDemo('pareja')" id="demo-btn-pareja" class="demo-tab px-2.5 py-1 rounded-full bg-pastel-bg text-pastel-muted transition">Pareja</button>
+              <button onclick="switchDemo('tarjetas')" id="demo-btn-tarjetas" class="demo-tab px-2.5 py-1 rounded-full bg-pastel-bg text-pastel-muted transition">Tarjetas</button>
+              <button onclick="switchDemo('registro')" id="demo-btn-registro" class="demo-tab px-2.5 py-1 rounded-full bg-pastel-bg text-pastel-muted transition">+ 3s</button>
+            </div>
+          </div>
+
+          <!-- TAB RESUMEN -->
+          <div id="demo-resumen" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-border">
+                <div class="text-[10px] text-slate-500 font-semibold">INGRESOS</div>
+                <div class="text-base font-extrabold text-pastel-slate">S/ 4,800</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-border">
+                <div class="text-[10px] text-slate-500 font-semibold">GASTOS</div>
+                <div class="text-base font-extrabold text-pastel-terra">S/ 2,640</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-border">
+                <div class="text-[10px] text-slate-500 font-semibold">AHORRO</div>
+                <div class="text-base font-extrabold text-pastel-sage">S/ 950</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-border">
+                <div class="text-[10px] text-slate-500 font-semibold">DISPONIBLE</div>
+                <div class="text-base font-extrabold text-pastel-teal">45% flujo</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-pastel-tealSoft/55 border border-pastel-tealSoft text-xs space-y-1">
+              <div class="font-bold text-pastel-teal">💡 Diagnóstico automático del mes</div>
+              <p class="text-pastel-slate">
+                Vas ahorrando el <b>19.8%</b> de tus ingresos. Tu categoría más alta es <b>GASTOS_FIJOS (38%)</b>.
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-500">Últimos consumos leídos automáticamente desde Gmail</div>
+              <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-pastel-bg">
+                <div><span class="font-bold">SUPERMERCADO TOTTUS</span> <span class="text-[10px] text-slate-500">· TC INTERBANK</span></div>
+                <span class="font-bold text-pastel-terra">-S/ 148.50</span>
+              </div>
+              <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-pastel-bg">
+                <div><span class="font-bold">YAPE CAFÉ CENTRAL</span> <span class="text-[10px] text-slate-500">· YAPE BCP</span></div>
+                <span class="font-bold text-pastel-terra">-S/ 18.00</span>
+              </div>
+              <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-pastel-bg">
+                <div><span class="font-bold">PLIN MOVILIDAD</span> <span class="text-[10px] text-slate-500">· BBVA / PLIN</span></div>
+                <span class="font-bold text-pastel-terra">-S/ 24.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PAREJA -->
+          <div id="demo-pareja" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pastel-skySoft/70 border border-pastel-skySoft text-xs">
+              <div>
+                <div class="font-extrabold text-pastel-sky">Modo Finanzas en Pareja</div>
+                <div class="text-[11px] text-pastel-muted">Filtra por cada persona o ambos juntos al instante</div>
+              </div>
+              <div class="flex gap-1 text-[10px] font-bold">
+                <span class="px-2 py-1 rounded-full bg-pastel-teal text-white">Ambos</span>
+                <span class="px-2 py-1 rounded-full bg-white text-pastel-muted">Persona 1</span>
+                <span class="px-2 py-1 rounded-full bg-white text-pastel-muted">Persona 2</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3.5 rounded-2xl bg-pastel-bg border border-pastel-border">
+                <div class="text-[10px] font-bold text-slate-500">GASTOS COMPARTIDOS</div>
+                <div class="text-lg font-extrabold text-pastel-ink mt-0.5">S/ 2,180</div>
+                <div class="text-[11px] text-pastel-teal font-semibold">Alquiler, mercado, servicios</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-pastel-sageSoft/70 border border-pastel-sageSoft">
+                <div class="text-[10px] font-bold text-pastel-sage">META DE AHORRO JUNTOS</div>
+                <div class="text-lg font-extrabold text-pastel-ink mt-0.5">S/ 1,650</div>
+                <div class="text-[11px] text-pastel-sage font-semibold">82% de la meta del mes</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-pastel-muted bg-pastel-bg p-3 rounded-xl border border-pastel-border">
+              Ambos correos de Gmail se sincronizan en un solo Google Sheet compartido con paleta neutra/unisex y modo oscuro.
+            </p>
+          </div>
+
+          <!-- TAB TARJETAS -->
+          <div id="demo-tarjetas" class="hidden space-y-3">
+            <div class="p-4 rounded-2xl bg-pastel-sageSoft/75 border border-pastel-sageSoft flex items-center justify-between">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-pastel-sage">Mejor tarjeta para comprar hoy</div>
+                <div class="text-lg font-extrabold text-pastel-ink">TC INTERBANK</div>
+                <div class="text-xs text-pastel-muted"><b>47 días</b> sin intereses · pagas el próximo mes</div>
+              </div>
+              <div class="text-2xl">💳</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-2xl bg-pastel-skySoft/70 border border-pastel-skySoft">
+                <div class="font-bold text-pastel-ink">TC BBVA</div>
+                <div class="text-[11px] text-pastel-muted">Por pagar: <b>S/ 420.00</b></div>
+                <div class="text-[10px] text-pastel-sky font-semibold mt-1">Corte día 10 · Pago día 5</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-pastel-terraSoft/70 border border-pastel-terraSoft">
+                <div class="font-bold text-pastel-ink">TC BCP</div>
+                <div class="text-[11px] text-pastel-muted">Por pagar: <b>S/ 315.40</b></div>
+                <div class="text-[10px] text-pastel-terra font-semibold mt-1">Corte día 18 · Pago día 12</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB REGISTRO -->
+          <div id="demo-registro" class="hidden space-y-3">
+            <div class="text-xs font-bold text-pastel-ink">Registrar gasto en efectivo en 3 segundos ⚡</div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold text-center">
+              <div class="py-2 rounded-xl bg-pastel-terraSoft text-pastel-terra">Egreso</div>
+              <div class="py-2 rounded-xl bg-pastel-bg text-pastel-muted">Ingreso</div>
+              <div class="py-2 rounded-xl bg-pastel-bg text-pastel-muted">Transfer.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-pastel-bg border border-pastel-border flex justify-between items-center">
+              <span class="text-xs text-slate-400">Monto</span>
+              <span class="text-xl font-extrabold text-pastel-ink">S/ 25.00</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-pastel-bg border border-pastel-border">Cuenta: <b>EFECTIVO</b></div>
+              <div class="p-2.5 rounded-xl bg-pastel-bg border border-pastel-border">Cat.: <b>TRANSPORTE</b></div>
+            </div>
+            <div class="py-2.5 rounded-xl bg-pastel-teal text-white text-center text-xs font-bold">Guardar movimiento ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLUJO AUTOMÁTICO DE BANCOS (DIAGRAMA) -->
+  <section id="flujo-bancos" class="bg-white border-y border-pastel-border py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-block px-3 py-1 rounded-full bg-pastel-tealSoft text-pastel-teal text-xs font-bold mb-2">
+          Automatización real con Gmail + Apps Script
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-pastel-ink">
+          Flujo automático compatible con tus bancos de Perú
+        </h2>
+        <p class="text-sm text-pastel-muted mt-2">
+          Todo corre dentro de tu propia cuenta de Google. Sin dar contraseñas bancarias ni depender de servidores externos.
+        </p>
+      </div>
+
+      <!-- BANCOS COMPATIBLES -->
+      <div class="flex flex-wrap justify-center gap-2.5 mb-10">
+        <span class="px-4 py-2 rounded-full bg-pastel-tealSoft/70 border border-pastel-tealSoft text-xs font-extrabold text-pastel-teal">Yape</span>
+        <span class="px-4 py-2 rounded-full bg-pastel-skySoft/80 border border-pastel-skySoft text-xs font-extrabold text-pastel-sky">Plin</span>
+        <span class="px-4 py-2 rounded-full bg-pastel-terraSoft/80 border border-pastel-terraSoft text-xs font-extrabold text-pastel-terra">BCP (Débito / TC)</span>
+        <span class="px-4 py-2 rounded-full bg-pastel-skySoft/80 border border-pastel-skySoft text-xs font-extrabold text-pastel-sky">BBVA (Plin / TC)</span>
+        <span class="px-4 py-2 rounded-full bg-pastel-sageSoft/80 border border-pastel-sageSoft text-xs font-extrabold text-pastel-sage">Interbank (Plin / TC)</span>
+        <span class="px-4 py-2 rounded-full bg-pastel-sandSoft/80 border border-pastel-sandSoft text-xs font-extrabold text-pastel-sand">Scotiabank (Plin)</span>
+      </div>
+
+      <!-- 4 PASOS DEL DIAGRAMA -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-5 rounded-3xl bg-pastel-bg border border-pastel-border space-y-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-pastel-tealSoft flex items-center justify-center font-extrabold text-pastel-teal">1</div>
+          <h3 class="font-bold text-sm text-pastel-ink">Pagas como siempre</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Usas tu <b>Yape, Plin, BCP, BBVA, Interbank o Scotiabank</b> y el banco te envía el correo automático de confirmación.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-pastel-bg border border-pastel-border space-y-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-pastel-skySoft flex items-center justify-center font-extrabold text-pastel-sky">2</div>
+          <h3 class="font-bold text-sm text-pastel-ink">Gmail etiqueta y Apps Script lee</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Cada 10 minutos extrae monto, comercio, moneda, cuenta y últimos dígitos de tarjeta directo desde tu Gmail.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-pastel-bg border border-pastel-border space-y-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-pastel-sageSoft flex items-center justify-center font-extrabold text-pastel-sage">3</div>
+          <h3 class="font-bold text-sm text-pastel-ink">Se clasifica solo en Google Sheets</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Aplica tus reglas de gastos frecuentes e historial para asignar categoría automáticamente sin duplicar registros.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-pastel-bg border border-pastel-border space-y-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-pastel-terraSoft flex items-center justify-center font-extrabold text-pastel-terra">4</div>
+          <h3 class="font-bold text-sm text-pastel-ink">Lo ves en Celular o PC</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Consulta tu presupuesto, cascada mensual y tarjetas desde la <b>App Web móvil</b> o el botón <b>Abrir Dashboard en PC</b>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERSIONES: PERSONAL + PAREJA -->
+  <section id="versiones" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-pastel-ink">
+        Dos versiones completas en un solo paquete
+      </h2>
+      <p class="text-sm text-pastel-muted mt-2">
+        Usa la que mejor se adapte a tu etapa actual o combina ambas en tu Google Drive.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- PERSONAL V3 -->
+      <div class="bg-white p-7 rounded-3xl border border-pastel-border shadow-xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-pastel-tealSoft text-pastel-teal text-xs font-extrabold">VERSIÓN PERSONAL V3</span>
+          <span class="text-xs font-bold text-pastel-muted">Uso individual</span>
+        </div>
+        <h3 class="text-xl font-extrabold text-pastel-ink">Finanzas Personales V3</h3>
+        <p class="text-xs sm:text-sm text-pastel-muted leading-relaxed">
+          Diseñada para controlar cada sol de tu día a día con interfaz moderna estilo app, 6 paletas unisex y modo claro/oscuro automático.
+        </p>
+        <ul class="space-y-2 text-xs text-pastel-slate">
+          <li>✅ Lectura automática de Yape, Plin, BCP, BBVA, Interbank y Scotiabank</li>
+          <li>✅ Botón <b>🖥️ Abrir Dashboard en PC</b> directo dentro de Google Sheets</li>
+          <li>✅ Registro manual ultrarrápido (&lt;3 segundos) desde el celular</li>
+          <li>✅ Simulador de tarjetas de crédito (días sin intereses, corte y pago)</li>
+          <li>✅ Reglas de gastos frecuentes y carga histórica de correos</li>
+        </ul>
+      </div>
+
+      <!-- PAREJA V2.0 -->
+      <div class="bg-white p-7 rounded-3xl border border-pastel-border shadow-xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-pastel-skySoft text-pastel-sky text-xs font-extrabold">VERSIÓN PAREJA V2.0</span>
+          <span class="text-xs font-bold text-pastel-muted">Uso compartido (2 personas)</span>
+        </div>
+        <h3 class="text-xl font-extrabold text-pastel-ink">Finanzas en Pareja V2.0</h3>
+        <p class="text-xs sm:text-sm text-pastel-muted leading-relaxed">
+          Ideal para parejas que quieren transparencia total: un solo tablero compartido con paleta neutra/unisex y doble sincronización de Gmail.
+        </p>
+        <ul class="space-y-2 text-xs text-pastel-slate">
+          <li>✅ Filtro global <b>“Ver gastos de: Ambos / Persona 1 / Persona 2”</b></li>
+          <li>✅ Doble motor de automatización (lee el correo de ambos integrantes)</li>
+          <li>✅ Paleta neutra/unisex elegante con modo claro y modo oscuro</li>
+          <li>✅ Botón <b>🖥️ Abrir Dashboard en PC</b> + acceso móvil instantáneo</li>
+          <li>✅ Manual completo de instalación paso a paso para pareja</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUÉ INCLUYE -->
+  <section id="incluye" class="bg-white border-y border-pastel-border py-14">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-pastel-ink">Todo lo que incluye tu acceso</h2>
+        <p class="text-sm text-pastel-muted mt-2">Lo instalas en menos de 20 minutos siguiendo el manual paso a paso.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="bg-pastel-bg p-6 rounded-3xl border border-pastel-border space-y-2">
+          <div class="text-2xl">📊</div>
+          <h3 class="font-bold text-base text-pastel-ink">App Web Móvil + Modal en PC</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Vistas de Resumen anual, Cascada mensual, Presupuesto interactivo y Modo Oscuro, tanto en tu celular como en pantalla grande en PC.
+          </p>
+        </div>
+        <div class="bg-pastel-bg p-6 rounded-3xl border border-pastel-border space-y-2">
+          <div class="text-2xl">💳</div>
+          <h3 class="font-bold text-base text-pastel-ink">Simulador de Tarjetas sin Intereses</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Te indica qué tarjeta usar hoy para financiarte hasta 50+ días sin intereses y cuánto llevas acumulado en cada ciclo de facturación.
+          </p>
+        </div>
+        <div class="bg-pastel-bg p-6 rounded-3xl border border-pastel-border space-y-2">
+          <div class="text-2xl">📘</div>
+          <h3 class="font-bold text-base text-pastel-ink">Manuales + Carga Histórica</h3>
+          <p class="text-xs text-pastel-muted leading-relaxed">
+            Guías paso a paso en PDF y Markdown para activar filtros de Gmail con 1 clic e importar correos anteriores sin duplicar datos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE DE COMPRA DIRECTA CON CULQI -->
+  <section id="comprar" class="py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="bg-white rounded-3xl border border-pastel-border shadow-xl shadow-slate-200/70 p-6 sm:p-10">
+        <div class="grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-sageSoft text-pastel-sage text-xs font-bold">
+              🔒 Pago Seguro con Culqi · Entrega Automática por Correo
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-pastel-ink">
+              Llévate el Pack Completo hoy
+            </h2>
+            <ul class="space-y-2 text-xs sm:text-sm text-pastel-slate">
+              <li>✅ Plantilla <b>Finanzas Personales V3</b> (Google Sheets + Apps Script + App Web)</li>
+              <li>✅ Plantilla <b>Finanzas en Pareja V2.0</b> (Paleta neutra/unisex + doble Gmail)</li>
+              <li>✅ Automatización para <b>Yape, Plin, BCP, BBVA, Interbank y Scotiabank</b></li>
+              <li>✅ Manuales de instalación paso a paso y actualizaciones de la versión</li>
+              <li>✅ Entrega inmediata a tu correo apenas se confirma tu pago</li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-5 bg-pastel-bg rounded-3xl border border-pastel-border p-6 text-center space-y-4">
+            <div class="text-xs font-bold text-pastel-muted uppercase tracking-wide">Pago único de por vida</div>
+            <div>
+              <div class="text-sm text-slate-400 line-through font-semibold">Antes S/ {PRECIO_REGULAR}</div>
+              <div class="text-4xl font-extrabold text-pastel-teal mt-1">S/ {PRECIO_SOLES}</div>
+              <div class="text-xs text-slate-500 mt-1">≈ US$ {PRECIO_USD} · Sin renovaciones</div>
+            </div>
+
+            <a
+              id="btn-culqi-checkout"
+              href={CULQI_PAYMENT_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block w-full py-4 px-5 rounded-2xl bg-pastel-teal text-white font-extrabold text-sm sm:text-base shadow-lg shadow-teal-700/20 hover:brightness-105 transition"
+            >
+              🔒 Pagar S/ {PRECIO_SOLES} con Culqi →
+            </a>
+
+            <div class="flex flex-wrap justify-center gap-1.5 text-[10px] font-bold text-pastel-muted">
+              <span class="px-2 py-1 rounded-lg bg-white border border-pastel-border">Visa / Mastercard</span>
+              <span class="px-2 py-1 rounded-lg bg-white border border-pastel-border">Yape</span>
+              <span class="px-2 py-1 rounded-lg bg-white border border-pastel-border">Plin</span>
+              <span class="px-2 py-1 rounded-lg bg-white border border-pastel-border">PagoEfectivo</span>
+            </div>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Al completar tu pago en Culqi recibirás automáticamente el enlace de Google Drive y las instrucciones en tu correo electrónico.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 pb-16 space-y-3">
+    <h2 class="text-2xl font-extrabold text-center text-pastel-ink mb-6">Preguntas frecuentes</h2>
+
+    <details class="bg-white p-4 sm:p-5 rounded-2xl border border-pastel-border text-sm">
+      <summary class="font-bold cursor-pointer text-pastel-ink">¿Mis datos bancarios quedan seguros?</summary>
+      <p class="text-xs text-pastel-muted mt-2 leading-relaxed">
+        Sí. Tú creas tu propia copia en tu Google Drive y el script corre 100% dentro de tu cuenta de Google. Nunca ingresas claves de tu banco ni compartes tus datos con terceros.
+      </p>
+    </details>
+
+    <details class="bg-white p-4 sm:p-5 rounded-2xl border border-pastel-border text-sm">
+      <summary class="font-bold cursor-pointer text-pastel-ink">¿Necesito saber programar o usar Excel avanzado?</summary>
+      <p class="text-xs text-pastel-muted mt-2 leading-relaxed">
+        No. Todo viene listo y el menú <b>💰 Finanzas</b> instala los filtros de Gmail y la automatización automáticamente siguiendo el manual paso a paso.
+      </p>
+    </details>
+
+    <details class="bg-white p-4 sm:p-5 rounded-2xl border border-pastel-border text-sm">
+      <summary class="font-bold cursor-pointer text-pastel-ink">¿Cómo recibo la plantilla después de pagar en Culqi?</summary>
+      <p class="text-xs text-pastel-muted mt-2 leading-relaxed">
+        Apenas Culqi confirma tu pago (con tarjeta, Yape o Plin), nuestro sistema registra tu compra y te envía automáticamente un correo con el enlace de acceso a Google Drive y los manuales.
+      </p>
+    </details>
+
+    <details class="bg-white p-4 sm:p-5 rounded-2xl border border-pastel-border text-sm">
+      <summary class="font-bold cursor-pointer text-pastel-ink">¿Sirve tanto en celular como en computadora?</summary>
+      <p class="text-xs text-pastel-muted mt-2 leading-relaxed">
+        Sí. En celular puedes agregar la App Web a tu pantalla de inicio (Android y iPhone) y en PC puedes abrir el mismo dashboard en pantalla grande directamente desde Google Sheets.
+      </p>
+    </details>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-pastel-border bg-white py-8 text-center text-xs text-slate-500 px-4">
+    <p class="font-semibold text-pastel-slate">Plantilla de Finanzas Automatizadas (Personal V3 + Pareja V2.0)</p>
+    <p class="mt-1">Google Sheets &amp; Apps Script · Pago seguro procesado con Culqi</p>
+  </footer>
+
+  <script is:inline>
+    function switchDemo(tab) {
+      ['resumen', 'pareja', 'tarjetas', 'registro'].forEach((t) => {
+        const panel = document.getElementById('demo-' + t);
+        const btn = document.getElementById('demo-btn-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className =
+            'demo-tab px-2.5 py-1 rounded-full transition ' +
+            (t === tab ? 'bg-pastel-teal text-white' : 'bg-pastel-bg text-pastel-muted');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
