@@ -8,8 +8,96 @@ export const WA = wa();
 
 // ponytail: fecha de cierre de preventa fija; actualizar a mano en cada edición
 export const PREVENTA_FIN = "2026-11-11T23:59:00-05:00";
+// Inicio de la Especialización: la cuenta regresiva de /ruta-analista apunta aquí
+export const INICIO_ESPECIALIZACION = "2026-12-11T20:00:00-05:00";
 
 export const PRICE = { course: 199, courseRegular: 299, spec: 897, specRegular: 1499, deposit: 50 };
+
+export const BROCHURE_SPEC = "https://drive.google.com/file/d/1tCAB9UkQQWHES419bxn8kHX-0hXLAbbR/view?usp=sharing";
+
+// =========================================================================
+// CAMPAÑA DE PROMOCIONES (edita aquí cada mes para actualizar toda la web)
+// =========================================================================
+export const PROMO_CAMPAIGN = {
+  month: "Noviembre",
+  title: "Promos de Noviembre",
+  kicker: "Promos de Noviembre · Clases en vivo",
+  heroBadge: `Promos de Noviembre · separa con S/ ${PRICE.deposit}`,
+  heroTitle: "Promos de",
+  heroAccent: "Noviembre.",
+  subtitle: "Clases 100% en vivo con docentes en ejercicio. Elige un curso, arma tu combo o lleva la especialización completa.",
+  featuredLabel: "Más elegido",
+  footerNote: "Cupos limitados",
+};
+
+export const SPEC_PROMO_BENEFITS = [
+  "Seguimiento laboral 3 meses*",
+  "Acceso a la Comunidad por 3 meses",
+  "Alertas de trabajo",
+  "Pruebas técnicas",
+  "Apoyo en tus pruebas reales",
+  "+50 proyectos de Data Analyst",
+  "Plantilla de finanzas personales",
+];
+
+export const PROMOS = [
+  {
+    name: "Especialización",
+    price: PRICE.spec,
+    regular: 2400,
+    note: "5 cursos + proyecto integrador + seguimiento",
+    hl: true,
+    logos: [
+      "/img/formation/3Excel.png",
+      "/img/formation/2sqlserver.png",
+      "/img/formation/4Powerbi.png",
+      "/img/formation/5Python.png",
+      "/img/formation/8Autiamte.png",
+      "/img/formation/CLAUDE.png",
+    ],
+    benefits: SPEC_PROMO_BENEFITS,
+    footnote: "*Solo para graduados",
+  },
+  {
+    name: "1 Curso",
+    price: 199,
+    regular: 400,
+    note: "Elige cualquier herramienta",
+    hl: false,
+    logos: [
+      "/img/formation/3Excel.png",
+      "/img/formation/2sqlserver.png",
+      "/img/formation/4Powerbi.png",
+      "/img/formation/5Python.png",
+    ],
+  },
+  {
+    name: "Dúo · 2 Cursos",
+    price: 389,
+    regular: 800,
+    note: "Combina dos herramientas a elección",
+    hl: false,
+    logos: [
+      "/img/formation/3Excel.png",
+      "/img/formation/4Powerbi.png",
+      "/img/formation/2sqlserver.png",
+      "/img/formation/5Python.png",
+    ],
+  },
+  {
+    name: "3 Cursos",
+    price: 567,
+    regular: 1200,
+    note: "Arma tu propio combo de 3 cursos",
+    hl: false,
+    logos: [
+      "/img/formation/3Excel.png",
+      "/img/formation/2sqlserver.png",
+      "/img/formation/4Powerbi.png",
+      "/img/formation/5Python.png",
+    ],
+  },
+];
 
 export type Teacher = { id: string; name: string; tool: string; toolLogos: string[]; role: string; company: string; companyLogo: string; photo: string; bio: string; courses: string[] };
 export const teachers: Teacher[] = [
@@ -57,7 +145,7 @@ export const courses: Course[] = [
     project: "KPIs de negocio en SQL Server",
     syllabus: ["Bases de datos relacionales, claves y tablas", "SELECT, WHERE, ORDER BY y filtros", "GROUP BY, HAVING y funciones agregadas", "JOINs, subconsultas y CTEs", "Vistas y procedimientos almacenados"] },
   { id: "powerbi", n: 3, name: "Power BI for Data Analyst", short: "Power BI", area: "Power BI", hours: "+30 h", classes: 8, logo: "/img/formation/4Powerbi.png", href: "/cursos/powerbi",
-    desc: "Power Query, modelado en estrella, DAX y storytelling. Acceso de por vida a grabaciones.", schedule: "Lun y mié · 8:00–11:00 p. m.", inSpec: true, art: { kind: "bars" },
+    desc: "Power Query, modelado en estrella, DAX y storytelling. Acceso de por vida a grabaciones.", schedule: "Vie 8:00–11:00 p. m. · sáb 6:00–9:00 p. m.", inSpec: true, art: { kind: "bars" },
     project: "Dashboard de inteligencia de negocios corporativo",
     syllabus: ["Power Query: ETL y preparación de datos", "Modelado en estrella", "DAX, contextos e inteligencia de tiempo", "Visualización, UX y storytelling", "Publicación en Power BI Service"] },
   { id: "python", n: 4, name: "Python for Data Analyst", short: "Python", area: "Python", hours: "+30 h", classes: 8, logo: "/img/formation/5Python.png", href: "/cursos/python",
@@ -69,7 +157,7 @@ export const courses: Course[] = [
     desc: "Automatiza el refresco de reportes, consolida Excel desde correos y crea alertas de negocio.", schedule: "Lun y mié · 8:00–11:00 p. m.", price: 129, inSpec: true, art: { kind: "nodes" },
     project: "Flujo end-to-end para tu portafolio",
     syllabus: ["Refresco automático de reportes", "Consolidación de Excel desde correos", "Alertas de negocio", "Integración con Power BI, Excel y SQL"] },
-  { id: "workshop", n: 6, name: "Workshop: Tu Primer Proyecto DA", short: "Workshop", area: "Proyectos", hours: "15 h", classes: 0, logo: "/img/formation/databrick2.png", href: "/cursos/workshop-data-analyst",
+  { id: "workshop", n: 6, name: "Workshop: Tu Primer Proyecto DA", short: "Workshop", area: "Proyectos", hours: "15 h", classes: 4, logo: "/img/formation/databrick2.png", href: "/cursos/workshop-data-analyst",
     desc: "Proyecto end-to-end con Python, Databricks, Power BI y Power Automate. Incluye creación de portafolio.", schedule: "Lun y mié · 8:00–11:00 p. m.", price: 149, inSpec: false, art: { kind: "nodes" },
     project: "Proyecto end-to-end para tu portafolio",
     syllabus: ["Ingesta y limpieza con Python", "Procesamiento en Databricks", "Dashboard en Power BI", "Automatización con Power Automate", "Publicación en tu portafolio"] },
