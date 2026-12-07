@@ -20,6 +20,7 @@ const total = specCourses.length;
     {detailed && (
       <>
         <div class="chips">{c.classes > 0 && <span>{c.classes} clases</span>}<span>{c.hours}</span></div>
+        {c.startDate && <div class="meta"><b>Inicio:</b> {c.startDate}</div>}
         {c.schedule && <div class="meta">{c.schedule}</div>}
         {teacher && <div class="meta">Docente: {teacher.name} · {teacher.company}</div>}
         {c.inSpec && <span class="part">Parte de la {spec.name} →</span>}

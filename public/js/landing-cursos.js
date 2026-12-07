@@ -21,12 +21,15 @@ document.addEventListener('DOMContentLoaded', () => {
         '8': '/img/formation/8Autiamte.png'
     };
 
-    // Meses navegables del calendario
-    const VIEW_YEAR = 2026;
-    const MIN_MONTH = 9;
-    const MAX_MONTH = 11;
-    let viewYear = VIEW_YEAR;
-    let viewMonth = MIN_MONTH;
+    // Meses navegables del calendario (diciembre 2026 – febrero 2027)
+    const NAV_MONTHS = [
+        { year: 2026, month: 11 },
+        { year: 2027, month: 0 },
+        { year: 2027, month: 1 },
+    ];
+    let monthIdx = 0;
+    let viewYear = NAV_MONTHS[0].year;
+    let viewMonth = NAV_MONTHS[0].month;
 
     let coursesData = [];
     let syllabusData = [];
@@ -316,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateDashboard();
     }
 
-    // Salta al mes de la primera clase de la selección (los inicios van de agosto a octubre)
+    // Salta al mes de la primera clase de la selección
     function goToFirstClassMonth() {
         const dates = computedCourses
             .filter(cc => activeCourseIds.includes(cc.course['N°']))
@@ -324,8 +327,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(Boolean)
             .sort((a, b) => a - b);
         if (dates.length) {
-            viewYear = VIEW_YEAR;
-            viewMonth = Math.min(Math.max(dates[0].getMonth(), MIN_MONTH), MAX_MONTH);
+            const first = dates[0];
+            const found = NAV_MONTHS.findIndex(m => m.year === first.getFullYear() && m.month === first.getMonth());
+            monthIdx = found !== -1 ? found : 0;
+            viewYear = NAV_MONTHS[monthIdx].year;
+            viewMonth = NAV_MONTHS[monthIdx].month;
         }
     }
 
@@ -337,14 +343,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const btnPrev = document.getElementById('btn-prev-month');
         const btnNext = document.getElementById('btn-next-month');
-        if (btnPrev) btnPrev.disabled = viewMonth <= MIN_MONTH;
-        if (btnNext) btnNext.disabled = viewMonth >= MAX_MONTH;
+        if (btnPrev) btnPrev.disabled = monthIdx <= 0;
+        if (btnNext) btnNext.disabled = monthIdx >= NAV_MONTHS.length - 1;
     }
 
     function shiftMonth(delta) {
-        const next = viewMonth + delta;
-        if (next < MIN_MONTH || next > MAX_MONTH) return;
-        viewMonth = next;
+        const next = monthIdx + delta;
+        if (next < 0 || next >= NAV_MONTHS.length) return;
+        monthIdx = next;
+        viewYear = NAV_MONTHS[monthIdx].year;
+        viewMonth = NAV_MONTHS[monthIdx].month;
         updateDashboard();
     }
 
