@@ -21,15 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
         '8': '/img/formation/8Autiamte.png'
     };
 
-    // Meses navegables del calendario (diciembre 2026 – febrero 2027)
-    const NAV_MONTHS = [
-        { year: 2026, month: 11 },
-        { year: 2027, month: 0 },
-        { year: 2027, month: 1 },
-    ];
-    let monthIdx = 0;
-    let viewYear = NAV_MONTHS[0].year;
-    let viewMonth = NAV_MONTHS[0].month;
+    // Meses navegables: del primer al último mes con clases en cursos.csv (índice absoluto año*12+mes)
+    const monthIdx = d => d.getFullYear() * 12 + d.getMonth();
+    let minM = 0, maxM = 0, viewM = 0, viewYear = 0, viewMonth = 0;
+    function setView(m) { viewM = m; viewYear = Math.floor(m / 12); viewMonth = m % 12; }
 
     let coursesData = [];
     let syllabusData = [];
@@ -55,10 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Calcular fechas de clases para cada curso
             computedCourses = coursesData.map(course => {
-                const startDate = parseDateStr(course['INICIO']);
-                const targetDays = getTargetDaysOfWeek(course['DIAS']);
-                const numClasses = (course['N°'] === '7' || course['N°'] === '8') ? 4 : 8;
-                const classDates = calculateClassDates(startDate, targetDays, numClasses);
+                // FECHAS_CLASES (del sheet, ya salta feriados) manda; si no hay, se calculan desde INICIO y DIAS
+                const fechas = course['FECHAS_CLASES'];
+                const classDates = fechas
+                    ? fechas.split(',').map(f => new Date(f.trim() + 'T00:00:00'))
+                    : calculateClassDates(parseDateStr(course['INICIO']), getTargetDaysOfWeek(course['DIAS']), parseInt(course['NRO CLASES'], 10) || 8);
+                const numClasses = classDates.length;
                 const colorClass = COURSE_COLORS[course['N°']] || 'course-default';
                 
                 return {
@@ -68,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     numClasses
                 };
             });
+
+            const months = computedCourses.flatMap(cc => cc.dates).map(monthIdx);
+            minM = Math.min(...months); maxM = Math.max(...months);
+            setView(minM);
 
             // Registrar controladores de los botones globales de selección
             setupGlobalSelectors();
@@ -327,11 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(Boolean)
             .sort((a, b) => a - b);
         if (dates.length) {
-            const first = dates[0];
-            const found = NAV_MONTHS.findIndex(m => m.year === first.getFullYear() && m.month === first.getMonth());
-            monthIdx = found !== -1 ? found : 0;
-            viewYear = NAV_MONTHS[monthIdx].year;
-            viewMonth = NAV_MONTHS[monthIdx].month;
+            setView(Math.min(Math.max(monthIdx(dates[0]), minM), maxM));
         }
     }
 
@@ -343,16 +340,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const btnPrev = document.getElementById('btn-prev-month');
         const btnNext = document.getElementById('btn-next-month');
-        if (btnPrev) btnPrev.disabled = monthIdx <= 0;
-        if (btnNext) btnNext.disabled = monthIdx >= NAV_MONTHS.length - 1;
+        if (btnPrev) btnPrev.disabled = viewM <= minM;
+        if (btnNext) btnNext.disabled = viewM >= maxM;
     }
 
     function shiftMonth(delta) {
-        const next = monthIdx + delta;
-        if (next < 0 || next >= NAV_MONTHS.length) return;
-        monthIdx = next;
-        viewYear = NAV_MONTHS[monthIdx].year;
-        viewMonth = NAV_MONTHS[monthIdx].month;
+        const next = viewM + delta;
+        if (next < minM || next > maxM) return;
+        setView(next);
         updateDashboard();
     }
 
