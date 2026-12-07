@@ -7,14 +7,13 @@ export interface Props {
 const { title, description = 'Data Academy — Aprende Power BI, SQL, Python y más con clases en vivo.' } = Astro.props;
 import { WA, courses, spec } from '../data/academy';
 const nav = [
-  ['/ruta-analista', 'Especialización'],
-  ['/cursos', 'Cursos'],
   ['/promociones', 'Promociones'],
   ['/#portafolio', 'Portafolio'],
   ['/profesores', 'Docentes'],
   ['/calendario', 'Calendario'],
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isFormacion = path === '/ruta-analista' || path === '/cursos' || path.startsWith('/cursos/');
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -58,12 +57,31 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <header id="navbar" class="da-header">
     <div class="da-wrap da-header-in">
       <a href="/" class="da-logo"><span class="da-logo-mark" aria-hidden="true"><img src="/img/logo/logo_pestana.png" alt="" /></span>Data Academy</a>
-      <nav class="da-nav" aria-label="Principal">
+      <nav class="da-nav" id="da-nav" aria-label="Principal">
+        <div class="da-drop" id="da-drop-formacion">
+          <button type="button" class:list={["da-drop-btn", { on: isFormacion }]} aria-expanded="false" aria-controls="da-drop-menu">
+            Formación <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="da-drop-menu" id="da-drop-menu">
+            <a href={spec.href} class:list={{ on: path === spec.href }}>
+              <b>Especialización Data Analyst</b>
+              <span>Ruta completa · 5 cursos + proyecto</span>
+            </a>
+            <a href="/cursos" class:list={{ on: path === '/cursos' || path.startsWith('/cursos/') }}>
+              <b>Catálogo de Cursos</b>
+              <span>Excel, SQL, Power BI, Python y más</span>
+            </a>
+          </div>
+        </div>
         {nav.map(([href, label]) => <a href={href} class:list={{ on: path === href }}>{label}</a>)}
+        <a href={WA} target="_blank" rel="noopener" class="da-btn da-btn-sm da-nav-mobile-cta"><i class="fab fa-whatsapp"></i> Hablar con un asesor</a>
       </nav>
       <div class="da-header-cta">
         <a href={WA} target="_blank" rel="noopener" class="da-icon-btn" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
         <a href={WA} target="_blank" rel="noopener" class="da-btn da-btn-sm">Hablar con un asesor</a>
+        <button type="button" class="da-icon-btn da-menu-btn" id="da-menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="da-nav">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
@@ -178,6 +196,44 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     (() => {
       const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { rootMargin: "0px 0px -8% 0px" });
       document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+
+      // Menú desplegable "Formación" y menú móvil
+      const nav = document.getElementById("da-nav");
+      const menuBtn = document.getElementById("da-menu-btn");
+      const drop = document.getElementById("da-drop-formacion");
+      const dropBtn = drop?.querySelector(".da-drop-btn");
+
+      const closeDrop = () => {
+        drop?.classList.remove("open");
+        dropBtn?.setAttribute("aria-expanded", "false");
+      };
+      const closeMenu = () => {
+        nav?.classList.remove("open");
+        menuBtn?.setAttribute("aria-expanded", "false");
+        const icon = menuBtn?.querySelector("i");
+        if (icon) { icon.classList.add("fa-bars"); icon.classList.remove("fa-times"); }
+      };
+
+      dropBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = drop.classList.toggle("open");
+        dropBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      menuBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = nav.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", String(isOpen));
+        const icon = menuBtn.querySelector("i");
+        if (icon) { icon.classList.toggle("fa-bars", !isOpen); icon.classList.toggle("fa-times", isOpen); }
+      });
+
+      nav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { closeDrop(); closeMenu(); }));
+      document.addEventListener("click", (e) => {
+        if (drop && !drop.contains(e.target)) closeDrop();
+        if (nav && menuBtn && !nav.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrop(); closeMenu(); } });
     })();
   </script>
 </body>

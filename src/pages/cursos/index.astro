@@ -137,6 +137,7 @@ const count = (a: string) => courses.filter((c) => c.area === a).length;
                 <div>
                   <b>{c.name}</b>
                   <span>
+                    {c.startDate ? `Inicio: ${c.startDate} · ` : ""}
                     {c.schedule} · {c.classes} clases · {c.hours}
                   </span>
                 </div>
