@@ -1,0 +1,643 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaBand from "../components/CtaBand.astro";
+import SqlVisualizer from "../components/SqlVisualizer.astro";
+import { wa } from "../data/academy";
+
+type Snippet = { title: string; note: string; code: string };
+type Chuleta = {
+  id: string;
+  tool: string;
+  subtitle: string;
+  level: string;
+  color: string;
+  bgSoft: string;
+  logo: string;
+  topics: string[];
+  snippets: Snippet[];
+};
+
+const chuletas: Chuleta[] = [
+  {
+    id: "powerbi",
+    tool: "Power BI",
+    subtitle: "Business Intelligence de Microsoft",
+    level: "De cero a avanzado",
+    color: "#C48B00",
+    bgSoft: "#FFF9E6",
+    logo: "/img/formation/4Powerbi.png",
+    topics: ["Power Query ETL", "Modelo Estrella", "Medidas DAX", "Time Intelligence"],
+    snippets: [
+      {
+        title: "Ventas totales y variación YoY (DAX)",
+        note: "Compara el periodo actual contra el mismo periodo del año anterior.",
+        code: `Ventas Totales = SUM(Fact_Ventas[Monto])
+
+Ventas Año Anterior =
+CALCULATE(
+    [Ventas Totales],
+    SAMEPERIODLASTYEAR(Dim_Calendario[Fecha])
+)
+
+Variación YoY % =
+DIVIDE([Ventas Totales] - [Ventas Año Anterior], [Ventas Año Anterior], 0)`,
+      },
+      {
+        title: "Ventas acumuladas del año (YTD) y margen",
+        note: "Usa DIVIDE para evitar errores por división entre cero.",
+        code: `Ventas YTD = TOTALYTD([Ventas Totales], Dim_Calendario[Fecha])
+
+Margen % =
+DIVIDE(
+    SUMX(Fact_Ventas, Fact_Ventas[Ingreso] - Fact_Ventas[Costo]),
+    [Ventas Totales],
+    0
+)`,
+      },
+    ],
+  },
+  {
+    id: "excel",
+    tool: "Excel",
+    subtitle: "Hojas de cálculo, fórmulas y análisis",
+    level: "De cero a avanzado",
+    color: "#1D6F42",
+    bgSoft: "#EAF7F0",
+    logo: "/img/formation/3Excel.png",
+    topics: ["BUSCARX", "SI.CONJUNTO", "Power Query", "Tablas Dinámicas"],
+    snippets: [
+      {
+        title: "BUSCARX con valor alternativo si no encuentra",
+        note: "Reemplaza a BUSCARV: busca a la izquierda o derecha sin contar columnas.",
+        code: `=BUSCARX(A2; Clientes[ID]; Clientes[Nombre]; "Sin registro")
+
+-- Con doble criterio (ID + Mes):
+=BUSCARX(A2&B2; Ventas[ID]&Ventas[Mes]; Ventas[Total]; 0)`,
+      },
+      {
+        title: "SUMAR.SI.CONJUNTO y clasificación con SI.CONJUNTO",
+        note: "Ideal para KPIs rápidos por categoría y rango de fechas.",
+        code: `=SUMAR.SI.CONJUNTO(Ventas[Monto]; Ventas[Canal]; "Online"; Ventas[Mes]; "Diciembre")
+
+=SI.CONJUNTO(
+  C2>=10000; "Alto";
+  C2>=5000;  "Medio";
+  VERDADERO; "Bajo"
+)`,
+      },
+    ],
+  },
+  {
+    id: "sql",
+    tool: "SQL",
+    subtitle: "Consultas, Joins, CTEs y Window Functions",
+    level: "De cero a avanzado",
+    color: "#0078D4",
+    bgSoft: "#EBF5FF",
+    logo: "/img/formation/2sqlserver.png",
+    topics: ["Orden lógico", "JOINs", "CTEs (WITH)", "Window Functions"],
+    snippets: [
+      {
+        title: "Orden real de ejecución en SQL",
+        note: "Así evalúa el motor tu consulta (distinto al orden en que se escribe).",
+        code: `-- 1. FROM / JOIN    (origen de tablas)
+-- 2. WHERE          (filtra filas individuales)
+-- 3. GROUP BY       (agrupa registros)
+-- 4. HAVING         (filtra grupos)
+-- 5. SELECT         (calcula columnas y alias)
+-- 6. ORDER BY       (ordena resultado)
+-- 7. TOP / LIMIT    (limita filas)`,
+      },
+      {
+        title: "CTE + Ranking por categoría (Window Function)",
+        note: "Obtén el Top 3 de productos más vendidos en cada categoría.",
+        code: `WITH ventas_prod AS (
+    SELECT categoria, producto, SUM(monto) AS total_ventas
+    FROM ventas
+    GROUP BY categoria, producto
+)
+SELECT *,
+       DENSE_RANK() OVER (PARTITION BY categoria ORDER BY total_ventas DESC) AS ranking
+FROM ventas_prod;`,
+      },
+    ],
+  },
+  {
+    id: "python",
+    tool: "Python",
+    subtitle: "Análisis de datos con Pandas y visualización",
+    level: "De cero a avanzado",
+    color: "#1E52C0",
+    bgSoft: "#EEF3FF",
+    logo: "/img/formation/5Python.png",
+    topics: ["Pandas EDA", "Limpieza", "GroupBy & Merge", "Matplotlib"],
+    snippets: [
+      {
+        title: "Lectura, limpieza y exploración rápida (EDA)",
+        note: "Los 5 comandos que siempre usas al abrir un dataset nuevo.",
+        code: `import pandas as pd
+
+df = pd.read_csv("ventas.csv")
+df.info()
+df.isna().sum()
+
+df["fecha"] = pd.to_datetime(df["fecha"])
+df = df.drop_duplicates().fillna({"descuento": 0})`,
+      },
+      {
+        title: "Agrupación y resumen ejecutivo con Pandas",
+        note: "Calcula ventas, ticket promedio y número de órdenes por canal.",
+        code: `resumen = (
+    df.groupby("canal", as_index=False)
+      .agg(
+          ventas=("monto", "sum"),
+          ticket_promedio=("monto", "mean"),
+          ordenes=("id_orden", "nunique"),
+      )
+      .sort_values("ventas", ascending=False)
+)`,
+      },
+    ],
+  },
+];
+
+const webTools = [
+  {
+    name: "SQL Visualizer",
+    provider: "DSA Animator",
+    tag: "Web Learning · SQL",
+    url: "https://dsaanimator.com/sql",
+    logo: "/img/formation/2sqlserver.png",
+    desc: "Observa paso a paso cómo se ejecutan tus consultas SQL (FROM, WHERE, JOIN, GROUP BY, HAVING, SELECT y ORDER BY) con animaciones interactivas.",
+    bullets: [
+      "Visualiza el orden lógico de ejecución en PostgreSQL",
+      "Entiende INNER, LEFT, RIGHT y FULL JOIN fila por fila",
+      "Ideal para practicar antes de una prueba técnica de SQL",
+    ],
+  },
+  {
+    name: "Python Tutor",
+    provider: "Visualize Code Execution",
+    tag: "Mejorar la experiencia · Python",
+    url: "https://pythontutor.com/visualize.html#mode=display",
+    logo: "/img/formation/5Python.png",
+    desc: "Ejecuta código Python línea por línea y observa en vivo cómo cambian tus variables, listas, diccionarios, bucles y funciones en memoria.",
+    bullets: [
+      "Depura bucles, condicionales y funciones sin instalar nada",
+      "Ve las referencias y objetos en memoria en tiempo real",
+      "Perfecto para dar tus primeros pasos en lógica de programación",
+    ],
+  },
+];
+
+const starSecrets = [
+  {
+    n: "01",
+    title: "Separa Hechos y Dimensiones",
+    text: "Coloca tus métricas numéricas y llaves foráneas en una tabla de Hechos (Fact) al centro, y los atributos descriptivos (Cliente, Producto, Calendario, Tienda) en tablas de Dimensiones alrededor.",
+  },
+  {
+    n: "02",
+    title: "Relaciones 1 a muchos (1 → *)",
+    text: "Haz que las dimensiones filtren hacia la tabla de hechos en una sola dirección. Evita relaciones bidireccionales innecesarias para prevenir ambigüedades y lentitud en DAX.",
+  },
+  {
+    n: "03",
+    title: "Estrella vs. Copo de Nieve",
+    text: "El Modelo Estrella desnormaliza dimensiones para menos saltos y máxima velocidad en VertiPaq (Power BI). Usa Copo de Nieve solo cuando necesites reutilizar subdimensiones compartidas.",
+  },
+  {
+    n: "04",
+    title: "Variantes avanzadas",
+    text: "Cuando un negocio tiene varios procesos (Ventas + Presupuesto), usa un esquema Constelación (múltiples hechos compartiendo Dim_Calendario y Dim_Producto) o una tabla puente para relaciones N:N.",
+  },
+];
+---
+
+<BaseLayout
+  title="Recursos Gratuitos (Beta) | Data Academy"
+  description="Chuletas de Power BI, Excel, SQL y Python, visualizadores interactivos para aprender paso a paso y guía de Modelamiento Estrella en Power BI. Sección gratuita en versión Beta."
+>
+  <!-- Hero -->
+  <section class="da-hero-light">
+    <div class="da-wrap pg-hero">
+      <div>
+        <span class="da-pillnote rv">
+          <span class="beta-dot">BETA</span>
+          Sección en prueba · Acceso 100% gratuito
+        </span>
+        <h1 class="da-h1 rv" style="--d:.07s">
+          Recursos <span class="da-pill">gratuitos.</span>
+        </h1>
+        <p class="da-lead rv" style="--d:.14s">
+          Chuletas de estudio de Power BI, Excel, SQL y Python, visualizadores paso a paso y guías prácticas de modelamiento. Estamos probando esta biblioteca y sumando nuevos materiales cada semana.
+        </p>
+        <div class="da-row rv" style="--d:.21s">
+          <a href="#sql-visualizer" class="da-btn">Probar Visualizador SQL</a>
+          <a href="#chuletas" class="da-btn da-btn-ghost">Ver chuletas →</a>
+          <a href="#modelamiento-powerbi" class="da-btn da-btn-ghost">Guía Modelo Estrella</a>
+        </div>
+      </div>
+
+      <div class="beta-box rv" style="--d:.14s">
+        <div class="beta-head">
+          <span>Laboratorio Data Academy</span>
+          <em>Versión Beta</em>
+        </div>
+        <ul>
+          <li><b>4 chuletas interactivas</b> de Power BI, Excel, SQL y Python con código listo para copiar.</li>
+          <li><b>2 plataformas de Web Learning</b> recomendadas para visualizar SQL y Python paso a paso.</li>
+          <li><b>Guía de referencia</b> de Modelamiento Estrella y variantes en Power BI.</li>
+        </ul>
+        <p class="beta-note">
+          ¿Qué otro recurso te gustaría ver aquí?
+          <a href={wa("Hola, tengo una sugerencia para la sección Beta de Recursos Gratuitos")} target="_blank" rel="noopener">Cuéntanos por WhatsApp →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra de filtro -->
+  <div class="da-filterbar">
+    <div class="da-wrap">
+      <span class="lbl">Chuletas</span>
+      <div class="da-pills res-filter">
+        <button type="button" class="on" data-tool="all">Todas <small>{chuletas.length}</small></button>
+        {chuletas.map((c) => (
+          <button type="button" data-tool={c.id}>{c.tool}</button>
+        ))}
+      </div>
+      <span class="count">Acceso libre · <b class="n">{chuletas.length}</b> apuntes</span>
+    </div>
+  </div>
+
+  <!-- 01 Chuletas / Apuntes Completos -->
+  <section id="chuletas" class="da-sec">
+    <div class="da-wrap">
+      <div class="da-head">
+        <div>
+          <span class="da-kicker rv">01 · Chuletas de estudio</span>
+          <h2 class="da-h2 rv" style="--d:.07s">Apuntes completos <span class="da-pill">de cero a avanzado.</span></h2>
+          <p class="da-lead rv" style="--d:.14s">Haz clic en cualquier cuaderno para abrir la chuleta rápida con fórmulas y código listo para copiar.</p>
+        </div>
+      </div>
+
+      <div class="nb-grid">
+        {chuletas.map((c, i) => (
+          <article class="notebook rv" style={`--d:${(i * 0.07).toFixed(2)}s;--c:${c.color};--soft:${c.bgSoft}`} data-tool={c.id}>
+            <div class="spiral" aria-hidden="true">
+              {Array.from({ length: 10 }).map(() => <span></span>)}
+            </div>
+            <div class="nb-body">
+              <div class="nb-brand">
+                <img src="/img/logo/logo_pestana.png" alt="" />
+                <span>Data Academy</span>
+              </div>
+              <div class="nb-title">
+                <img class="nb-ico" src={c.logo} alt={c.tool} loading="lazy" />
+                <h3>{c.tool}</h3>
+              </div>
+              <div class="nb-sub">APUNTES COMPLETOS</div>
+              <p class="nb-desc">{c.subtitle}</p>
+              <div class="nb-stamp">{c.level}</div>
+              <div class="nb-chips">
+                {c.topics.map((t) => <span>{t}</span>)}
+              </div>
+              <div class="nb-actions">
+                <button type="button" class="nb-open" data-open={c.id}>Abrir chuleta →</button>
+                <a href={wa(`Hola, quiero recibir el PDF completo de los apuntes de ${c.tool}`)} target="_blank" rel="noopener" class="nb-pdf">Pedir PDF</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Visor interactivo de chuleta (Modal) -->
+  <dialog id="chuleta-modal" class="ch-modal">
+    <div class="ch-wrap">
+      <div class="ch-head">
+        <div class="ch-head-info">
+          <img id="ch-logo" src="" alt="" />
+          <div>
+            <span class="ch-k">Apuntes completos · Beta</span>
+            <h3 id="ch-title">Chuleta</h3>
+          </div>
+        </div>
+        <button type="button" class="ch-close" id="ch-close" aria-label="Cerrar">×</button>
+      </div>
+      <div class="ch-content" id="ch-content"></div>
+      <div class="ch-foot">
+        <span>¿Quieres dominar esta herramienta en vivo?</span>
+        <a id="ch-wa" href={wa("Hola, quiero más información de los cursos")} target="_blank" rel="noopener" class="da-btn da-btn-sm">
+          <i class="fab fa-whatsapp"></i> Pedir PDF completo
+        </a>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" id="chuletas-data" set:html={JSON.stringify(chuletas)}></script>
+
+  <!-- 02 Web Learning -->
+  <section id="web-learning" class="da-sec soft">
+    <div class="da-wrap">
+      <span class="da-kicker rv">02 · Web Learning</span>
+      <h2 class="da-h2 rv" style="--d:.07s">Visualiza tu código <span class="da-pill">paso a paso.</span></h2>
+      <p class="da-lead rv" style="--d:.14s">Prueba nuestro visualizador interactivo de SQL aquí mismo (4 módulos gratis) y complementa con estas herramientas recomendadas.</p>
+
+      <SqlVisualizer />
+
+      <div class="wl-grid">
+        {webTools.map((w, i) => (
+          <article class="wl-card rv" style={`--d:${(i * 0.08).toFixed(2)}s`}>
+            <div class="wl-top">
+              <img src={w.logo} alt={w.name} loading="lazy" />
+              <div>
+                <span class="wl-tag">{w.tag}</span>
+                <h3>{w.name}</h3>
+                <small>{w.provider}</small>
+              </div>
+            </div>
+            <p>{w.desc}</p>
+            <ul>
+              {w.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+            <a href={w.url} target="_blank" rel="noopener noreferrer" class="da-btn da-btn-sm wl-cta">
+              Abrir herramienta <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Referencia: Modelamiento en Power BI -->
+  <section id="modelamiento-powerbi" class="da-sec">
+    <div class="da-wrap">
+      <div class="ref-grid">
+        <div>
+          <span class="da-kicker rv">03 · Guía de referencia · Power BI</span>
+          <h2 class="da-h2 rv" style="--d:.07s">Modelamiento de datos: <span class="da-pill">Modelo Estrella</span> y sus variantes.</h2>
+          <p class="da-lead rv" style="--d:.14s">Un buen dashboard empieza antes de graficar. Descubre los principios clave para diseñar modelos rápidos, limpios y escalables en Power BI.</p>
+
+          <div class="secrets">
+            {starSecrets.map((s, i) => (
+              <div class="secret rv" style={`--d:${(i * 0.07).toFixed(2)}s`}>
+                <span>{s.n}</span>
+                <div>
+                  <b>{s.title}</b>
+                  <p>{s.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Diagrama visual interactivo del Modelo Estrella -->
+        <div class="star-card rv" style="--d:.12s">
+          <div class="star-head">
+            <span>Arquitectura recomendada</span>
+            <em>Star Schema · 1 → *</em>
+          </div>
+          <div class="star-diagram" aria-label="Diagrama visual de Modelo Estrella">
+            <div class="dim dim-top">
+              <b>Dim_Calendario</b>
+              <small>Fecha · Mes · Año</small>
+            </div>
+            <div class="dim dim-left">
+              <b>Dim_Cliente</b>
+              <small>ID · Segmento · País</small>
+            </div>
+            <div class="fact">
+              <span>TABLA DE HECHOS</span>
+              <b>Fact_Ventas</b>
+              <small>Fecha · ID_Cliente · ID_Prod</small>
+              <em>Monto · Cantidad · Costo</em>
+            </div>
+            <div class="dim dim-right">
+              <b>Dim_Producto</b>
+              <small>ID · Categoría · Marca</small>
+            </div>
+            <div class="dim dim-bottom">
+              <b>Dim_Tienda</b>
+              <small>ID · Canal · Región</small>
+            </div>
+          </div>
+          <p class="star-foot">
+            Las dimensiones filtran a la tabla de hechos (<b>1 → *</b>), logrando medidas DAX más cortas y refrescos mucho más veloces.
+          </p>
+          <div class="star-actions">
+            <a
+              href="https://www.youtube.com/watch?v=0XJhzPsvhjc&list=PLSIY0pIE3-estanAlBz1LGSoH-GxgdalgqhhBW&index=4"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="da-btn da-btn-sm"
+            >
+              <i class="fab fa-youtube" aria-hidden="true"></i> Ver clase en YouTube
+            </a>
+            <a href="/cursos/powerbi" class="da-link">Ver curso Power BI <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    kicker="Recursos Beta · Data Academy"
+    title="¿Listo para llevar estos apuntes"
+    accent="a proyectos reales?"
+    text="Aprende Excel, SQL, Power BI y Python en vivo con docentes en ejercicio y construye tu portafolio."
+  />
+</BaseLayout>
+
+<script>
+  // Filtro de chuletas
+  const cards = [...document.querySelectorAll<HTMLElement>(".notebook")];
+  const nEl = document.querySelector(".count .n")!;
+  document.querySelectorAll<HTMLButtonElement>(".res-filter button").forEach((btn, _, all) => {
+    btn.addEventListener("click", () => {
+      all.forEach((b) => b.classList.toggle("on", b === btn));
+      const tool = btn.dataset.tool!;
+      let shown = 0;
+      cards.forEach((c) => {
+        c.hidden = !(tool === "all" || c.dataset.tool === tool);
+        if (!c.hidden) shown++;
+      });
+      nEl.textContent = String(shown);
+    });
+  });
+
+  // Visor modal de chuletas
+  type Snippet = { title: string; note: string; code: string };
+  type Chuleta = { id: string; tool: string; logo: string; snippets: Snippet[] };
+  const chuletas: Chuleta[] = JSON.parse(document.getElementById("chuletas-data")!.textContent!);
+  const modal = document.getElementById("chuleta-modal") as HTMLDialogElement;
+  const chLogo = document.getElementById("ch-logo") as HTMLImageElement;
+  const chTitle = document.getElementById("ch-title")!;
+  const chContent = document.getElementById("ch-content")!;
+  const chWa = document.getElementById("ch-wa") as HTMLAnchorElement;
+
+  const openChuleta = (id: string) => {
+    const item = chuletas.find((x) => x.id === id);
+    if (!item) return;
+    chLogo.src = item.logo;
+    chLogo.alt = item.tool;
+    chTitle.textContent = `${item.tool} — Apuntes Completos`;
+    chWa.href = `https://api.whatsapp.com/send/?phone=51986575257&text=${encodeURIComponent(`Hola, quiero el PDF completo de la chuleta de ${item.tool}`)}&type=phone_number&app_absent=0`;
+    chContent.innerHTML = "";
+
+    item.snippets.forEach((sn) => {
+      const box = document.createElement("div");
+      box.className = "sn-box";
+
+      const top = document.createElement("div");
+      top.className = "sn-top";
+      const info = document.createElement("div");
+      const h4 = document.createElement("h4");
+      h4.textContent = sn.title;
+      const p = document.createElement("p");
+      p.textContent = sn.note;
+      info.append(h4, p);
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "sn-copy";
+      copyBtn.textContent = "Copiar";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(sn.code);
+          copyBtn.textContent = "✓ Copiado";
+          setTimeout(() => (copyBtn.textContent = "Copiar"), 1600);
+        } catch {
+          copyBtn.textContent = "Error";
+        }
+      });
+
+      top.append(info, copyBtn);
+      const pre = document.createElement("pre");
+      pre.textContent = sn.code;
+      box.append(top, pre);
+      chContent.append(box);
+    });
+
+    modal.showModal();
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-open]").forEach((btn) =>
+    btn.addEventListener("click", () => openChuleta(btn.dataset.open!)),
+  );
+  document.getElementById("ch-close")!.addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+</script>
+
+<style>
+  .pg-hero { padding-top: 52px; padding-bottom: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 44px; align-items: center; }
+  .beta-dot { padding: 2px 8px; border-radius: 999px; background: var(--accent-color); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+  .beta-box { padding: 24px; border-radius: 22px; background: #fff; border: 1px solid var(--border-color); box-shadow: 0 34px 70px -40px rgba(6, 14, 42, .35); }
+  .beta-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); }
+  .beta-head span { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+  .beta-head em { font-style: normal; padding: 3px 10px; border-radius: 999px; background: #E3F7FB; color: var(--accent-color); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  .beta-box ul { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--text-muted); }
+  .beta-box li { position: relative; padding-left: 20px; line-height: 1.5; }
+  .beta-box li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent-color); font-weight: 800; }
+  .beta-box li b { color: var(--text-main); }
+  .beta-note { margin: 18px 0 0; padding-top: 14px; border-top: 1px dashed var(--border-color); font-size: 13px; color: var(--text-muted); }
+  .beta-note a { color: var(--primary-color); font-weight: 700; margin-left: 4px; }
+  .beta-note a:hover { color: var(--accent-color); }
+
+  /* Chuletas estilo libreta con espiral */
+  .nb-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 22px; }
+  .notebook { position: relative; display: flex; border-radius: 18px; border: 1px solid var(--border-color); background: #fff; overflow: hidden; box-shadow: 0 18px 40px -28px rgba(6, 14, 42, .35); transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s, opacity .8s var(--ease) var(--d, 0s), translate .8s var(--ease) var(--d, 0s); }
+  .notebook:hover { transform: translateY(-5px); border-color: var(--c); box-shadow: 0 28px 54px -28px rgba(6, 14, 42, .45); }
+  .notebook[hidden] { display: none; }
+  .spiral { width: 22px; flex-shrink: 0; background: var(--navy); display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 14px 0; }
+  .spiral span { width: 12px; height: 6px; border-radius: 4px; background: #fff; opacity: .88; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
+  .nb-body { flex: 1; padding: 20px 18px; display: flex; flex-direction: column; background: radial-gradient(240px 160px at 100% 0%, var(--soft), transparent 70%), #fff; }
+  .nb-brand { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .nb-brand img { width: 16px; height: 16px; object-fit: contain; }
+  .nb-title { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+  .nb-ico { width: 34px; height: 34px; object-fit: contain; padding: 4px; border-radius: 9px; background: var(--soft); border: 1px solid var(--border-color); }
+  .nb-title h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; color: var(--c); }
+  .nb-sub { margin-top: 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; color: var(--text-main); }
+  .nb-desc { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+  .nb-stamp { margin-top: 12px; align-self: flex-start; padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--c); color: var(--c); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .nb-chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .nb-chips span { padding: 3px 8px; border-radius: 999px; background: var(--bg-light); font-size: 11.5px; font-weight: 600; color: var(--text-main); }
+  .nb-actions { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border-color); margin-top: 16px; }
+  .nb-open { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--navy); color: #fff; font: 700 12.5px 'Inter', system-ui, sans-serif; cursor: pointer; transition: background .2s; }
+  .nb-open:hover { background: var(--c); }
+  .nb-pdf { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .nb-pdf:hover { color: var(--c); }
+
+  /* Modal visor de chuleta */
+  .ch-modal { margin: auto; padding: 0; border: 0; border-radius: 22px; max-width: 680px; width: calc(100% - 28px); max-height: calc(100dvh - 48px); background: #fff; box-shadow: 0 36px 80px -24px rgba(6, 14, 42, .6); overflow: hidden; }
+  .ch-modal::backdrop { background: rgba(6, 14, 42, .72); backdrop-filter: blur(4px); }
+  .ch-wrap { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+  .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; background: var(--navy); color: #fff; }
+  .ch-head-info { display: flex; align-items: center; gap: 12px; }
+  .ch-head-info img { width: 34px; height: 34px; object-fit: contain; padding: 4px; border-radius: 9px; background: rgba(255, 255, 255, .92); }
+  .ch-k { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #5DD8E8; }
+  .ch-head h3 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; color: #fff; }
+  .ch-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 22px; cursor: pointer; }
+  .ch-close:hover { background: rgba(255, 255, 255, .24); }
+  .ch-content { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  .ch-content :global(.sn-box) { border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; background: var(--bg-light); }
+  .ch-content :global(.sn-top) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #fff; border-bottom: 1px solid var(--border-color); }
+  .ch-content :global(.sn-top h4) { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-main); }
+  .ch-content :global(.sn-top p) { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
+  .ch-content :global(.sn-copy) { flex-shrink: 0; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: #fff; font: 700 12px 'Inter', system-ui, sans-serif; color: var(--text-main); cursor: pointer; }
+  .ch-content :global(.sn-copy:hover) { border-color: var(--accent-color); color: var(--accent-color); }
+  .ch-content :global(pre) { margin: 0; padding: 14px; font: 12.5px/1.6 var(--font-mono); color: #e2f1ff; background: var(--navy); overflow-x: auto; }
+  .ch-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid var(--border-color); background: var(--bg-light); font-size: 13px; color: var(--text-muted); }
+
+  /* Web Learning */
+  .wl-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 22px; }
+  .wl-card { padding: 26px; border-radius: 22px; background: #fff; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 14px; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s, opacity .8s var(--ease) var(--d, 0s), translate .8s var(--ease) var(--d, 0s); }
+  .wl-card:hover { transform: translateY(-4px); border-color: var(--accent-color); box-shadow: 0 28px 54px -32px rgba(6, 14, 42, .35); }
+  .wl-top { display: flex; align-items: center; gap: 14px; }
+  .wl-top img { width: 46px; height: 46px; object-fit: contain; padding: 7px; border-radius: 12px; background: var(--bg-light); border: 1px solid var(--border-color); }
+  .wl-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-color); }
+  .wl-top h3 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 21px; }
+  .wl-top small { font-size: 12px; color: var(--text-muted); }
+  .wl-card > p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--text-muted); }
+  .wl-card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: var(--text-main); }
+  .wl-card li { position: relative; padding-left: 18px; }
+  .wl-card li::before { content: "→"; position: absolute; left: 0; color: var(--accent-color); font-weight: 800; }
+  .wl-cta { align-self: flex-start; margin-top: auto; }
+
+  /* Guía Modelo Estrella */
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 44px; align-items: center; }
+  .secrets { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
+  .secret { display: flex; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border-color); background: #fff; }
+  .secret span { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent-color); padding-top: 2px; }
+  .secret b { display: block; font-size: 15px; color: var(--text-main); }
+  .secret p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
+
+  .star-card { padding: 26px; border-radius: 24px; color: #fff; background: radial-gradient(420px 320px at 100% 0%, rgba(30, 82, 192, .55), transparent 65%), linear-gradient(155deg, #0E1D4D, var(--navy)); border: 1px solid rgba(93, 216, 232, .25); box-shadow: 0 36px 70px -36px rgba(6, 14, 42, .65); }
+  .star-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+  .star-head em { font-style: normal; padding: 3px 9px; border-radius: 999px; background: rgba(93, 216, 232, .16); color: #5DD8E8; }
+  .star-diagram { margin: 22px 0 18px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto auto; gap: 10px; align-items: center; }
+  .dim { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); text-align: center; }
+  .dim b { display: block; font-size: 12.5px; color: #fff; }
+  .dim small { display: block; margin-top: 2px; font-size: 10.5px; color: rgba(255, 255, 255, .6); }
+  .dim-top { grid-column: 2; grid-row: 1; }
+  .dim-left { grid-column: 1; grid-row: 2; }
+  .fact { grid-column: 2; grid-row: 2; padding: 14px 12px; border-radius: 14px; background: linear-gradient(135deg, #1E52C0, var(--accent-color)); text-align: center; box-shadow: 0 12px 28px -10px rgba(0, 163, 200, .65); }
+  .fact span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .12em; opacity: .85; }
+  .fact b { display: block; margin-top: 2px; font-family: var(--font-display); font-size: 16px; }
+  .fact small { display: block; margin-top: 4px; font-size: 10.5px; opacity: .85; }
+  .fact em { display: block; margin-top: 4px; font-style: normal; font-size: 10.5px; font-weight: 700; color: #E3F7FB; }
+  .dim-right { grid-column: 3; grid-row: 2; }
+  .dim-bottom { grid-column: 2; grid-row: 3; }
+  .star-foot { margin: 0 0 16px; font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, .74); }
+  .star-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .star-card .da-link { color: #5DD8E8; }
+
+  @media (max-width: 560px) {
+    .star-diagram { grid-template-columns: 1fr 1fr; }
+    .dim-top, .fact, .dim-bottom { grid-column: 1 / -1; }
+    .dim-left { grid-column: 1; grid-row: 3; }
+    .dim-right { grid-column: 2; grid-row: 3; }
+    .dim-bottom { grid-row: 4; }
+  }
+</style>

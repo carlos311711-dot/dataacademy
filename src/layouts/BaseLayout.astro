@@ -7,6 +7,7 @@ export interface Props {
 const { title, description = 'Data Academy — Aprende Power BI, SQL, Python y más con clases en vivo.' } = Astro.props;
 import { WA, courses, spec } from '../data/academy';
 const nav = [
+  ['/recursos', 'Recursos', 'Beta'],
   ['/promociones', 'Promociones'],
   ['/#portafolio', 'Portafolio'],
   ['/profesores', 'Docentes'],
@@ -73,7 +74,11 @@ const isFormacion = path === '/ruta-analista' || path === '/cursos' || path.star
             </a>
           </div>
         </div>
-        {nav.map(([href, label]) => <a href={href} class:list={{ on: path === href }}>{label}</a>)}
+        {nav.map(([href, label, badge]) => (
+          <a href={href} class:list={{ on: path === href }}>
+            {label}{badge && <em class="da-beta">{badge}</em>}
+          </a>
+        ))}
         <a href={WA} target="_blank" rel="noopener" class="da-btn da-btn-sm da-nav-mobile-cta"><i class="fab fa-whatsapp"></i> Hablar con un asesor</a>
       </nav>
       <div class="da-header-cta">
@@ -101,7 +106,7 @@ const isFormacion = path === '/ruta-analista' || path === '/cursos' || path.star
         </div>
         <div>
           <h4>Formación</h4>
-          <ul><li><a href="/cursos">Catálogo de cursos</a></li><li><a href={spec.href}>{spec.name}</a></li><li><a href="/promociones">Promociones</a></li><li><a href="/calendario">Calendario</a></li><li><a href="/profesores">Equipo docente</a></li></ul>
+          <ul><li><a href="/cursos">Catálogo de cursos</a></li><li><a href={spec.href}>{spec.name}</a></li><li><a href="/recursos">Recursos gratuitos (Beta)</a></li><li><a href="/promociones">Promociones</a></li><li><a href="/calendario">Calendario</a></li><li><a href="/profesores">Equipo docente</a></li></ul>
         </div>
         <div>
           <h4>Cursos</h4>

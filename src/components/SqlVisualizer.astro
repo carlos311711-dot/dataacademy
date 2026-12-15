@@ -1,0 +1,666 @@
+---
+import { PRICE, wa } from "../data/academy";
+
+const waSql = (topic: string) =>
+  wa(`Hola, estaba probando el visualizador de SQL en Recursos y quiero desbloquear el módulo "${topic}" inscribiéndome al curso SQL for Data Analyst (S/ ${PRICE.course})`);
+---
+
+<div class="sqlv rv" id="sql-visualizer">
+  <div class="sqlv-top">
+    <div>
+      <span class="sqlv-badge">Interactivo · Beta</span>
+      <h3>Visualizador SQL paso a paso</h3>
+      <p>Mira cómo ejecuta el motor cada cláusula en tiempo real. Los primeros 4 módulos son 100% gratis.</p>
+    </div>
+    <div class="sqlv-legend">
+      <span><i class="dot-ok"></i> Fila activa</span>
+      <span><i class="dot-out"></i> Descartada</span>
+      <span><i class="dot-lock"></i> Curso SQL (S/ {PRICE.course})</span>
+    </div>
+  </div>
+
+  <div class="sqlv-shell">
+    <!-- Sidebar de 10 lecciones -->
+    <aside class="sqlv-side" aria-label="Temario interactivo de SQL">
+      <div class="sqlv-side-head">
+        <b>Ruta SQL · ~45 min</b>
+        <span>4 gratis · 6 PRO</span>
+      </div>
+      <ol class="sqlv-list" id="sqlv-list"></ol>
+    </aside>
+
+    <!-- Panel derecho: Playground o Paywall con candado -->
+    <div class="sqlv-main">
+      <!-- Vista interactiva (módulos 1 al 4) -->
+      <div id="sqlv-stage" class="sqlv-stage">
+        <div class="sqlv-head">
+          <div>
+            <span class="sqlv-k" id="sqlv-k">Módulo 01 · Gratis</span>
+            <h4 id="sqlv-title">Cómo se ejecuta realmente un SELECT</h4>
+          </div>
+          <div class="sqlv-controls">
+            <button type="button" id="sqlv-prev" aria-label="Paso anterior">◀</button>
+            <button type="button" id="sqlv-play" class="play">▶ Reproducir</button>
+            <button type="button" id="sqlv-next" aria-label="Siguiente paso">▶</button>
+            <button type="button" id="sqlv-reset" aria-label="Reiniciar">↻</button>
+          </div>
+        </div>
+
+        <!-- Barra de pasos -->
+        <div class="sqlv-steps" id="sqlv-steps" role="tablist"></div>
+
+        <!-- Código SQL + Explicación -->
+        <div class="sqlv-codewrap">
+          <pre class="sqlv-code" id="sqlv-code"></pre>
+          <div class="sqlv-explain">
+            <span class="sqlv-step-pill" id="sqlv-step-pill">Paso 1</span>
+            <p id="sqlv-explain"></p>
+          </div>
+        </div>
+
+        <!-- Tabla visual animada -->
+        <div class="sqlv-table-wrap">
+          <div class="sqlv-table-bar">
+            <span id="sqlv-table-title">Tabla: ventas</span>
+            <em id="sqlv-table-count">6 filas</em>
+          </div>
+          <div class="sqlv-scroll">
+            <table class="sqlv-table" id="sqlv-table"></table>
+          </div>
+        </div>
+
+        <div class="sqlv-foot">
+          <span id="sqlv-tip">Usa los botones o haz clic en cada paso para ver cómo cambian las filas.</span>
+          <button type="button" id="sqlv-next-mod" class="sqlv-next-mod">Siguiente módulo →</button>
+        </div>
+      </div>
+
+      <!-- Vista bloqueada con candado (módulos 5 al 10) -->
+      <div id="sqlv-lock" class="sqlv-lock" hidden>
+        <div class="lock-blur" aria-hidden="true">
+          <pre id="lock-preview-code"></pre>
+          <div class="lock-fake-rows">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="lock-card">
+          <div class="lock-ico" aria-hidden="true"><i class="fas fa-lock"></i></div>
+          <span class="lock-tag" id="lock-tag">Módulo 05 · Exclusivo del curso</span>
+          <h4 id="lock-title">Subconsultas y CTEs</h4>
+          <p id="lock-desc">
+            Este tema avanzado forma parte del curso en vivo <b>SQL for Data Analyst</b>. Aprende con casos reales, ejercicios guiados y prueba técnica con docente en vivo.
+          </p>
+          <div class="lock-price">
+            <b>S/ {PRICE.course}</b>
+            <s>Antes S/ {PRICE.courseRegular}</s>
+            <em>Preventa</em>
+          </div>
+          <div class="lock-btns">
+            <a id="lock-wa" href={waSql("Subconsultas y CTEs")} target="_blank" rel="noopener" class="da-btn da-btn-wa">
+              <i class="fab fa-whatsapp"></i> Desbloquear por WhatsApp
+            </a>
+            <a href="/cursos/sql" class="da-btn da-btn-line">Ver temario de SQL</a>
+          </div>
+          <small>Separa tu cupo con S/ {PRICE.deposit} · Incluye certificado oficial Data Academy</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ waBase: `https://api.whatsapp.com/send/?phone=51986575257&type=phone_number&app_absent=0&text=`, priceCourse: PRICE.course }}>
+  const LESSONS = [
+    {
+      n: 1,
+      locked: false,
+      title: "Cómo se ejecuta un SELECT",
+      sub: "WHERE · ORDER BY · LIMIT · OFFSET",
+      tableName: "ventas",
+      codeLines: [
+        "SELECT cliente, ciudad, monto",
+        "FROM ventas",
+        "WHERE monto >= 500",
+        "ORDER BY monto DESC",
+        "LIMIT 3;",
+      ],
+      steps: [
+        {
+          label: "1. FROM",
+          activeLine: 1,
+          explain: "SQL siempre empieza leyendo la tabla completa desde FROM ventas (6 registros originales).",
+          cols: ["id", "cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["101", "Ana", "Lima", "S/ 850"], state: "ok" },
+            { cells: ["102", "Luis", "Cusco", "S/ 320"], state: "ok" },
+            { cells: ["103", "Sofía", "Lima", "S/ 1,240"], state: "ok" },
+            { cells: ["104", "Diego", "Arequipa", "S/ 610"], state: "ok" },
+            { cells: ["105", "Carla", "Trujillo", "S/ 410"], state: "ok" },
+            { cells: ["106", "Mateo", "Lima", "S/ 980"], state: "ok" },
+          ],
+          count: "6 filas leídas",
+        },
+        {
+          label: "2. WHERE",
+          activeLine: 2,
+          explain: "Filtra fila por fila: solo pasan las ventas con monto >= 500. Se descartan Luis (320) y Carla (410).",
+          cols: ["id", "cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["101", "Ana", "Lima", "S/ 850"], state: "ok" },
+            { cells: ["102", "Luis", "Cusco", "S/ 320"], state: "out" },
+            { cells: ["103", "Sofía", "Lima", "S/ 1,240"], state: "ok" },
+            { cells: ["104", "Diego", "Arequipa", "S/ 610"], state: "ok" },
+            { cells: ["105", "Carla", "Trujillo", "S/ 410"], state: "out" },
+            { cells: ["106", "Mateo", "Lima", "S/ 980"], state: "ok" },
+          ],
+          count: "4 filas pasan el filtro",
+        },
+        {
+          label: "3. SELECT",
+          activeLine: 0,
+          explain: "Proyecta únicamente las columnas pedidas (cliente, ciudad, monto) descartando el id.",
+          cols: ["cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["Ana", "Lima", "S/ 850"], state: "ok" },
+            { cells: ["Sofía", "Lima", "S/ 1,240"], state: "ok" },
+            { cells: ["Diego", "Arequipa", "S/ 610"], state: "ok" },
+            { cells: ["Mateo", "Lima", "S/ 980"], state: "ok" },
+          ],
+          count: "4 filas · 3 columnas",
+        },
+        {
+          label: "4. ORDER BY",
+          activeLine: 3,
+          explain: "Ordena las filas de mayor a menor monto (DESC) para poner arriba a los mejores clientes.",
+          cols: ["cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["Sofía", "Lima", "S/ 1,240"], state: "hl" },
+            { cells: ["Mateo", "Lima", "S/ 980"], state: "hl" },
+            { cells: ["Ana", "Lima", "S/ 850"], state: "hl" },
+            { cells: ["Diego", "Arequipa", "S/ 610"], state: "ok" },
+          ],
+          count: "Ordenado por monto DESC",
+        },
+        {
+          label: "5. LIMIT",
+          activeLine: 4,
+          explain: "Corta el resultado final a las 3 primeras filas. Diego queda fuera del Top 3.",
+          cols: ["cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["Sofía", "Lima", "S/ 1,240"], state: "hl" },
+            { cells: ["Mateo", "Lima", "S/ 980"], state: "hl" },
+            { cells: ["Ana", "Lima", "S/ 850"], state: "hl" },
+            { cells: ["Diego", "Arequipa", "S/ 610"], state: "out" },
+          ],
+          count: "Resultado final: 3 filas",
+        },
+      ],
+    },
+    {
+      n: 2,
+      locked: false,
+      title: "DISTINCT y agregaciones",
+      sub: "COUNT · SUM · AVG · MIN · MAX",
+      tableName: "ventas",
+      codeLines: [
+        "SELECT",
+        "  COUNT(*) AS pedidos,",
+        "  COUNT(DISTINCT ciudad) AS ciudades,",
+        "  SUM(monto) AS venta_total,",
+        "  ROUND(AVG(monto), 0) AS ticket_prom",
+        "FROM ventas;",
+      ],
+      steps: [
+        {
+          label: "1. FROM",
+          activeLine: 5,
+          explain: "Carga los 6 registros de ventas antes de resumirlos en una sola fila de KPIs.",
+          cols: ["cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["Ana", "Lima", "850"], state: "ok" },
+            { cells: ["Luis", "Cusco", "320"], state: "ok" },
+            { cells: ["Sofía", "Lima", "1240"], state: "ok" },
+            { cells: ["Diego", "Arequipa", "610"], state: "ok" },
+            { cells: ["Carla", "Trujillo", "410"], state: "ok" },
+            { cells: ["Mateo", "Lima", "980"], state: "ok" },
+          ],
+          count: "6 filas de entrada",
+        },
+        {
+          label: "2. DISTINCT",
+          activeLine: 2,
+          explain: "COUNT(DISTINCT ciudad) elimina duplicados: Lima aparece 3 veces, pero cuenta como 1 ciudad única (total: 4).",
+          cols: ["ciudad", "estado en DISTINCT"],
+          rows: [
+            { cells: ["Lima", "✓ Contada (1)"], state: "hl" },
+            { cells: ["Cusco", "✓ Contada (2)"], state: "hl" },
+            { cells: ["Lima", "× Duplicada"], state: "out" },
+            { cells: ["Arequipa", "✓ Contada (3)"], state: "hl" },
+            { cells: ["Trujillo", "✓ Contada (4)"], state: "hl" },
+            { cells: ["Lima", "× Duplicada"], state: "out" },
+          ],
+          count: "4 ciudades únicas",
+        },
+        {
+          label: "3. AGREGACIÓN",
+          activeLine: 3,
+          explain: "Las funciones agregadas colapsan las 6 filas en 1 solo resumen ejecutivo con tus KPIs.",
+          cols: ["pedidos", "ciudades", "venta_total", "ticket_prom"],
+          rows: [
+            { cells: ["6", "4", "S/ 4,410", "S/ 735"], state: "hl" },
+          ],
+          count: "1 fila de resumen",
+        },
+      ],
+    },
+    {
+      n: 3,
+      locked: false,
+      title: "GROUP BY y HAVING",
+      sub: "agrupar en bloques y filtrar grupos",
+      tableName: "ventas → grupos por ciudad",
+      codeLines: [
+        "SELECT ciudad, COUNT(*) AS pedidos, SUM(monto) AS total",
+        "FROM ventas",
+        "GROUP BY ciudad",
+        "HAVING SUM(monto) >= 600",
+        "ORDER BY total DESC;",
+      ],
+      steps: [
+        {
+          label: "1. FROM",
+          activeLine: 1,
+          explain: "Lee las 6 ventas sin agrupar todavía.",
+          cols: ["cliente", "ciudad", "monto"],
+          rows: [
+            { cells: ["Ana", "Lima", "850"], state: "ok" },
+            { cells: ["Sofía", "Lima", "1240"], state: "ok" },
+            { cells: ["Mateo", "Lima", "980"], state: "ok" },
+            { cells: ["Diego", "Arequipa", "610"], state: "ok" },
+            { cells: ["Carla", "Trujillo", "410"], state: "ok" },
+            { cells: ["Luis", "Cusco", "320"], state: "ok" },
+          ],
+          count: "6 filas individuales",
+        },
+        {
+          label: "2. GROUP BY",
+          activeLine: 2,
+          explain: "Agrupa las filas en 'baldes' por ciudad y calcula COUNT(*) y SUM(monto) dentro de cada grupo.",
+          cols: ["ciudad (grupo)", "pedidos", "total"],
+          rows: [
+            { cells: ["Lima", "3", "S/ 3,070"], state: "ok" },
+            { cells: ["Arequipa", "1", "S/ 610"], state: "ok" },
+            { cells: ["Trujillo", "1", "S/ 410"], state: "ok" },
+            { cells: ["Cusco", "1", "S/ 320"], state: "ok" },
+          ],
+          count: "4 grupos formados",
+        },
+        {
+          label: "3. HAVING",
+          activeLine: 3,
+          explain: "HAVING filtra los grupos YA agregados (no filas sueltas): salen Trujillo (410) y Cusco (320).",
+          cols: ["ciudad", "pedidos", "total"],
+          rows: [
+            { cells: ["Lima", "3", "S/ 3,070"], state: "hl" },
+            { cells: ["Arequipa", "1", "S/ 610"], state: "hl" },
+            { cells: ["Trujillo", "1", "S/ 410"], state: "out" },
+            { cells: ["Cusco", "1", "S/ 320"], state: "out" },
+          ],
+          count: "2 grupos cumplen HAVING",
+        },
+        {
+          label: "4. RESULTADO",
+          activeLine: 4,
+          explain: "Ordena de mayor a menor venta total. Así entregas reportes por región listos para Power BI.",
+          cols: ["ciudad", "pedidos", "total"],
+          rows: [
+            { cells: ["Lima", "3", "S/ 3,070"], state: "hl" },
+            { cells: ["Arequipa", "1", "S/ 610"], state: "hl" },
+          ],
+          count: "Resultado final: 2 filas",
+        },
+      ],
+    },
+    {
+      n: 4,
+      locked: false,
+      title: "JOINs",
+      sub: "INNER · LEFT · RIGHT · FULL · CROSS",
+      tableName: "clientes ⋈ pedidos",
+      codeLines: [
+        "SELECT c.nombre, p.producto, p.monto",
+        "FROM clientes c",
+        "LEFT JOIN pedidos p ON c.id = p.cliente_id;",
+      ],
+      steps: [
+        {
+          label: "1. TABLA IZQ.",
+          activeLine: 1,
+          explain: "Partimos de la tabla izquierda (clientes). En un LEFT JOIN, todos los clientes se conservan aunque no tengan pedidos.",
+          cols: ["c.id", "c.nombre", "c.segmento"],
+          rows: [
+            { cells: ["1", "Ana", "Corporativo"], state: "ok" },
+            { cells: ["2", "Luis", "Pyme"], state: "ok" },
+            { cells: ["3", "Sofía", "Corporativo"], state: "ok" },
+          ],
+          count: "3 clientes en tabla izquierda",
+        },
+        {
+          label: "2. MATCH ON",
+          activeLine: 2,
+          explain: "Cruza c.id = p.cliente_id. Ana y Sofía sí tienen pedidos; Luis no tiene compras y recibe NULL.",
+          cols: ["c.nombre", "p.producto", "p.monto", "match"],
+          rows: [
+            { cells: ["Ana", "Curso SQL", "S/ 199", "✓ Coincide"], state: "hl" },
+            { cells: ["Ana", "Curso Power BI", "S/ 199", "✓ Coincide"], state: "hl" },
+            { cells: ["Luis", "NULL", "NULL", "○ Sin pedido (LEFT)"], state: "ok" },
+            { cells: ["Sofía", "Especialización", "S/ 897", "✓ Coincide"], state: "hl" },
+          ],
+          count: "4 filas tras LEFT JOIN",
+        },
+        {
+          label: "3. VS INNER",
+          activeLine: 0,
+          explain: "Ojo: si usaras INNER JOIN en vez de LEFT JOIN, la fila de Luis (NULL) desaparecería del resultado.",
+          cols: ["c.nombre", "p.producto", "p.monto"],
+          rows: [
+            { cells: ["Ana", "Curso SQL", "S/ 199"], state: "hl" },
+            { cells: ["Ana", "Curso Power BI", "S/ 199"], state: "hl" },
+            { cells: ["Luis", "NULL", "NULL"], state: "out" },
+            { cells: ["Sofía", "Especialización", "S/ 897"], state: "hl" },
+          ],
+          count: "En INNER solo quedan 3 filas",
+        },
+      ],
+    },
+    {
+      n: 5,
+      locked: true,
+      title: "Subconsultas y CTEs",
+      sub: "IN · EXISTS · WITH",
+      previewCode: `WITH clientes_top AS (\n  SELECT cliente_id, SUM(monto) AS total\n  FROM ventas GROUP BY cliente_id\n)\nSELECT * FROM clientes_top\nWHERE total > (SELECT AVG(total) FROM clientes_top);`,
+      desc: "Aprende a estructurar consultas limpias con WITH (CTEs), subconsultas correlacionadas, IN y EXISTS como en pruebas técnicas reales.",
+    },
+    {
+      n: 6,
+      locked: true,
+      title: "Window Functions",
+      sub: "ROW_NUMBER · RANK · PARTITION BY",
+      previewCode: `SELECT categoria, producto, monto,\n  DENSE_RANK() OVER (\n    PARTITION BY categoria ORDER BY monto DESC\n  ) AS top_cat\nFROM ventas;`,
+      desc: "El tema más preguntado en entrevistas de Data Analyst: rankings por grupo, acumulados móviles, LAG y LEAD sin perder detalle de fila.",
+    },
+    {
+      n: 7,
+      locked: true,
+      title: "Modificar datos (DML)",
+      sub: "INSERT · UPDATE · DELETE",
+      previewCode: `BEGIN TRANSACTION;\nUPDATE clientes SET estado = 'VIP'\nWHERE total_compras >= 1000;\nCOMMIT;`,
+      desc: "Inserta, actualiza y depura registros con seguridad usando transacciones (BEGIN / COMMIT / ROLLBACK).",
+    },
+    {
+      n: 8,
+      locked: true,
+      title: "Tablas y restricciones",
+      sub: "CREATE · ALTER · UNIQUE · FK",
+      previewCode: `CREATE TABLE pedidos (\n  id INT PRIMARY KEY,\n  cliente_id INT REFERENCES clientes(id),\n  monto DECIMAL(10,2) CHECK (monto > 0)\n);`,
+      desc: "Diseña bases de datos relacionales sólidas con llaves primarias, foráneas, validaciones y normalización.",
+    },
+    {
+      n: 9,
+      locked: true,
+      title: "Operaciones de conjuntos",
+      sub: "UNION · INTERSECT · EXCEPT",
+      previewCode: `SELECT cliente_id FROM ventas_2026\nEXCEPT\nSELECT cliente_id FROM ventas_2027;`,
+      desc: "Combina resultados entre tablas, detecta clientes perdidos (churn) y compara periodos al instante.",
+    },
+    {
+      n: 10,
+      locked: true,
+      title: "Índices y rendimiento",
+      sub: "por qué las búsquedas son rápidas",
+      previewCode: `CREATE INDEX idx_ventas_fecha\nON ventas (fecha, ciudad)\nINCLUDE (monto);`,
+      desc: "Entiende cómo funcionan los índices B-Tree y optimiza consultas lentas sobre millones de filas.",
+    },
+  ];
+
+  const listEl = document.getElementById("sqlv-list");
+  const stageEl = document.getElementById("sqlv-stage");
+  const lockEl = document.getElementById("sqlv-lock");
+  const kEl = document.getElementById("sqlv-k");
+  const titleEl = document.getElementById("sqlv-title");
+  const stepsEl = document.getElementById("sqlv-steps");
+  const codeEl = document.getElementById("sqlv-code");
+  const pillEl = document.getElementById("sqlv-step-pill");
+  const explainEl = document.getElementById("sqlv-explain");
+  const tableTitleEl = document.getElementById("sqlv-table-title");
+  const tableCountEl = document.getElementById("sqlv-table-count");
+  const tableEl = document.getElementById("sqlv-table");
+  const playBtn = document.getElementById("sqlv-play");
+  const nextModBtn = document.getElementById("sqlv-next-mod");
+
+  const lockTag = document.getElementById("lock-tag");
+  const lockTitle = document.getElementById("lock-title");
+  const lockDesc = document.getElementById("lock-desc");
+  const lockCode = document.getElementById("lock-preview-code");
+  const lockWa = document.getElementById("lock-wa");
+
+  let curLesson = 0;
+  let curStep = 0;
+  let timer = null;
+
+  const stopPlay = () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    playBtn.textContent = "▶ Reproducir";
+  };
+
+  const renderSidebar = () => {
+    listEl.innerHTML = "";
+    LESSONS.forEach((l, i) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `sqlv-item ${i === curLesson ? "on" : ""} ${l.locked ? "is-locked" : ""}`;
+      btn.innerHTML = `
+        <span class="sqlv-num">${l.locked ? '<i class="fas fa-lock" aria-hidden="true"></i>' : l.n}</span>
+        <span class="sqlv-txt">
+          <b>${l.title}</b>
+          <small>${l.sub}</small>
+        </span>
+        <em class="sqlv-tag ${l.locked ? "pro" : "free"}">${l.locked ? "PRO" : "GRATIS"}</em>
+      `;
+      btn.addEventListener("click", () => selectLesson(i));
+      li.append(btn);
+      listEl.append(li);
+    });
+  };
+
+  const renderStep = () => {
+    const l = LESSONS[curLesson];
+    const st = l.steps[curStep];
+
+    stepsEl.innerHTML = "";
+    l.steps.forEach((s, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = idx === curStep ? "on" : idx < curStep ? "done" : "";
+      b.textContent = s.label;
+      b.addEventListener("click", () => { stopPlay(); curStep = idx; renderStep(); });
+      stepsEl.append(b);
+    });
+
+    codeEl.innerHTML = l.codeLines
+      .map((line, idx) => `<div class="${idx === st.activeLine ? "hl" : ""}">${line}</div>`)
+      .join("");
+
+    pillEl.textContent = st.label;
+    explainEl.textContent = st.explain;
+    tableTitleEl.textContent = `Vista en vivo · ${l.tableName}`;
+    tableCountEl.textContent = st.count;
+
+    const thead = `<thead><tr>${st.cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+    const tbody = `<tbody>${st.rows
+      .map((r) => `<tr class="st-${r.state}">${r.cells.map((v) => `<td>${v}</td>`).join("")}</tr>`)
+      .join("")}</tbody>`;
+    tableEl.innerHTML = thead + tbody;
+
+    const next = LESSONS[curLesson + 1];
+    if (next) {
+      nextModBtn.textContent = next.locked
+        ? `Siguiente: ${next.n}. ${next.title} 🔒`
+        : `Siguiente: ${next.n}. ${next.title} →`;
+    }
+  };
+
+  const selectLesson = (idx) => {
+    stopPlay();
+    curLesson = idx;
+    curStep = 0;
+    renderSidebar();
+    const l = LESSONS[idx];
+
+    if (l.locked) {
+      stageEl.hidden = true;
+      lockEl.hidden = false;
+      lockTag.textContent = `Módulo ${String(l.n).padStart(2, "0")} · Exclusivo del curso`;
+      lockTitle.textContent = l.title;
+      lockDesc.innerHTML = `${l.desc} Desbloquéalo junto con los 10 módulos en el curso en vivo <b>SQL for Data Analyst</b>.`;
+      lockCode.textContent = l.previewCode;
+      const msg = `Hola, estaba usando el visualizador de SQL en Recursos y quiero desbloquear el módulo "${l.n}. ${l.title}" inscribiéndome al curso SQL for Data Analyst (S/ ${priceCourse}).`;
+      lockWa.href = waBase + encodeURIComponent(msg);
+      return;
+    }
+
+    lockEl.hidden = true;
+    stageEl.hidden = false;
+    kEl.textContent = `Módulo ${String(l.n).padStart(2, "0")} · Gratis`;
+    titleEl.textContent = l.title;
+    renderStep();
+  };
+
+  document.getElementById("sqlv-prev").addEventListener("click", () => {
+    stopPlay();
+    if (curStep > 0) { curStep--; renderStep(); }
+  });
+  document.getElementById("sqlv-next").addEventListener("click", () => {
+    stopPlay();
+    const max = LESSONS[curLesson].steps.length - 1;
+    if (curStep < max) { curStep++; renderStep(); }
+  });
+  document.getElementById("sqlv-reset").addEventListener("click", () => {
+    stopPlay();
+    curStep = 0;
+    renderStep();
+  });
+  playBtn.addEventListener("click", () => {
+    if (timer) { stopPlay(); return; }
+    const max = LESSONS[curLesson].steps.length - 1;
+    if (curStep >= max) { curStep = 0; renderStep(); }
+    playBtn.textContent = "❚❚ Pausar";
+    timer = setInterval(() => {
+      if (curStep < max) { curStep++; renderStep(); }
+      else stopPlay();
+    }, 1700);
+  });
+  nextModBtn.addEventListener("click", () => {
+    if (curLesson + 1 < LESSONS.length) selectLesson(curLesson + 1);
+  });
+
+  selectLesson(0);
+</script>
+
+<style>
+  .sqlv { margin-top: 32px; border-radius: 26px; background: #07112E; color: #fff; border: 1px solid rgba(93, 216, 232, .22); box-shadow: 0 36px 76px -36px rgba(6, 14, 42, .7); overflow: hidden; }
+  .sqlv-top { padding: 24px 28px; border-bottom: 1px solid rgba(255, 255, 255, .08); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; background: radial-gradient(460px 240px at 100% 0%, rgba(30, 82, 192, .45), transparent 65%); }
+  .sqlv-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(93, 216, 232, .16); color: #5DD8E8; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .sqlv-top h3 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 2.6vw, 1.9rem); color: #fff; }
+  .sqlv-top p { margin: 4px 0 0; font-size: 14px; color: rgba(255, 255, 255, .68); }
+  .sqlv-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: rgba(255, 255, 255, .7); }
+  .sqlv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sqlv-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot-ok { background: #5DD8E8; }
+  .dot-out { background: #FF6B6B; }
+  .dot-lock { background: #F59E0B; }
+
+  .sqlv-shell { display: grid; grid-template-columns: minmax(260px, 315px) minmax(0, 1fr); }
+  .sqlv-side { border-right: 1px solid rgba(255, 255, 255, .08); padding: 16px; background: rgba(255, 255, 255, .02); }
+  .sqlv-side-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 12px; font-size: 12px; color: rgba(255, 255, 255, .6); }
+  .sqlv-side-head b { font-size: 13px; color: #fff; }
+  .sqlv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .sqlv-list :global(.sqlv-item) { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: #fff; text-align: left; cursor: pointer; font: inherit; transition: background .2s, border-color .2s; }
+  .sqlv-list :global(.sqlv-item:hover) { background: rgba(255, 255, 255, .05); }
+  .sqlv-list :global(.sqlv-item.on) { background: rgba(93, 216, 232, .12); border-color: rgba(93, 216, 232, .4); }
+  .sqlv-list :global(.sqlv-item.is-locked) { opacity: .82; }
+  .sqlv-list :global(.sqlv-item.is-locked.on) { background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .45); opacity: 1; }
+  .sqlv-list :global(.sqlv-num) { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; border: 1.5px solid rgba(93, 216, 232, .5); color: #5DD8E8; }
+  .sqlv-list :global(.sqlv-item.on .sqlv-num) { background: #5DD8E8; color: var(--navy); border-color: #5DD8E8; }
+  .sqlv-list :global(.sqlv-item.is-locked .sqlv-num) { border-color: rgba(245, 158, 11, .55); color: #FBBF24; font-size: 10px; }
+  .sqlv-list :global(.sqlv-item.is-locked.on .sqlv-num) { background: #F59E0B; color: var(--navy); border-color: #F59E0B; }
+  .sqlv-list :global(.sqlv-txt) { flex: 1; min-width: 0; }
+  .sqlv-list :global(.sqlv-txt b) { display: block; font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sqlv-list :global(.sqlv-txt small) { display: block; margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, .52); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sqlv-list :global(.sqlv-tag) { flex-shrink: 0; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; }
+  .sqlv-list :global(.sqlv-tag.free) { background: rgba(37, 211, 102, .16); color: #4ADE80; }
+  .sqlv-list :global(.sqlv-tag.pro) { background: rgba(245, 158, 11, .16); color: #FBBF24; }
+
+  .sqlv-main { padding: 24px; display: flex; flex-direction: column; min-width: 0; }
+  .sqlv-stage[hidden], .sqlv-lock[hidden] { display: none; }
+  .sqlv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .sqlv-k { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #5DD8E8; }
+  .sqlv-head h4 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 22px; color: #fff; }
+  .sqlv-controls { display: flex; gap: 6px; }
+  .sqlv-controls button { height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: #fff; font: 700 12.5px 'Inter', system-ui, sans-serif; cursor: pointer; transition: background .2s, border-color .2s; }
+  .sqlv-controls button:hover { border-color: #5DD8E8; background: rgba(93, 216, 232, .12); }
+  .sqlv-controls button.play { background: var(--accent-color); border-color: var(--accent-color); padding: 0 14px; }
+
+  .sqlv-steps { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .sqlv-steps :global(button) { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: rgba(255, 255, 255, .7); font: 700 11.5px var(--font-mono); cursor: pointer; transition: all .2s; }
+  .sqlv-steps :global(button.done) { border-color: rgba(93, 216, 232, .35); color: #5DD8E8; }
+  .sqlv-steps :global(button.on) { background: #5DD8E8; border-color: #5DD8E8; color: var(--navy); }
+
+  .sqlv-codewrap { margin-top: 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .1); background: #040B20; overflow: hidden; }
+  .sqlv-code { margin: 0; padding: 14px 0; font: 13px/1.75 var(--font-mono); color: rgba(255, 255, 255, .75); overflow-x: auto; }
+  .sqlv-code :global(div) { padding: 1px 16px; border-left: 3px solid transparent; transition: background .25s, color .25s; }
+  .sqlv-code :global(div.hl) { background: rgba(93, 216, 232, .16); border-left-color: #5DD8E8; color: #fff; font-weight: 700; }
+  .sqlv-explain { padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); display: flex; align-items: flex-start; gap: 10px; }
+  .sqlv-step-pill { flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: rgba(93, 216, 232, .16); color: #5DD8E8; font: 700 11px var(--font-mono); }
+  .sqlv-explain p { margin: 0; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
+
+  .sqlv-table-wrap { margin-top: 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03); overflow: hidden; }
+  .sqlv-table-bar { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: 12px; color: rgba(255, 255, 255, .65); }
+  .sqlv-table-bar em { font-style: normal; font-family: var(--font-mono); color: #5DD8E8; }
+  .sqlv-scroll { overflow-x: auto; }
+  .sqlv-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .sqlv-table :global(th) { text-align: left; padding: 9px 14px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255, 255, 255, .55); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .sqlv-table :global(td) { padding: 9px 14px; border-bottom: 1px solid rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .9); transition: all .25s; }
+  .sqlv-table :global(tr.st-hl td) { background: rgba(93, 216, 232, .14); color: #fff; font-weight: 600; }
+  .sqlv-table :global(tr.st-out td) { background: rgba(255, 107, 107, .09); color: rgba(255, 155, 155, .65); text-decoration: line-through; }
+
+  .sqlv-foot { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: rgba(255, 255, 255, .55); }
+  .sqlv-next-mod { border: 1px solid rgba(93, 216, 232, .45); background: rgba(93, 216, 232, .1); color: #5DD8E8; padding: 8px 15px; border-radius: 999px; font: 700 12.5px 'Inter', system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+  .sqlv-next-mod:hover { background: #5DD8E8; color: var(--navy); }
+
+  /* Pantalla bloqueada con candado */
+  .sqlv-lock { position: relative; min-height: 430px; display: grid; place-items: center; border-radius: 18px; overflow: hidden; border: 1px dashed rgba(245, 158, 11, .4); background: #050D24; padding: 24px; }
+  .lock-blur { position: absolute; inset: 0; padding: 26px; filter: blur(5px); opacity: .28; pointer-events: none; user-select: none; }
+  .lock-blur pre { margin: 0; font: 14px/1.7 var(--font-mono); color: #5DD8E8; }
+  .lock-fake-rows { margin-top: 22px; display: grid; gap: 10px; }
+  .lock-fake-rows span { height: 28px; border-radius: 8px; background: rgba(255, 255, 255, .14); }
+  .lock-card { position: relative; z-index: 2; max-width: 460px; text-align: center; padding: 28px 24px; border-radius: 22px; background: rgba(11, 23, 61, .94); border: 1px solid rgba(245, 158, 11, .38); box-shadow: 0 28px 60px -24px rgba(0, 0, 0, .75); }
+  .lock-ico { width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: rgba(245, 158, 11, .16); color: #FBBF24; font-size: 22px; border: 1px solid rgba(245, 158, 11, .45); }
+  .lock-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FBBF24; }
+  .lock-card h4 { margin: 6px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; color: #fff; }
+  .lock-card p { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, .78); }
+  .lock-card p b { color: #fff; }
+  .lock-price { margin-top: 16px; display: inline-flex; align-items: baseline; gap: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+  .lock-price b { font-family: var(--font-display); font-weight: 800; font-size: 24px; color: #5DD8E8; }
+  .lock-price s { font-size: 13px; color: rgba(255, 255, 255, .5); }
+  .lock-price em { font-style: normal; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #4ADE80; }
+  .lock-btns { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .lock-card small { display: block; margin-top: 14px; font-size: 11.5px; color: rgba(255, 255, 255, .52); }
+
+  @media (max-width: 860px) {
+    .sqlv-shell { grid-template-columns: 1fr; }
+    .sqlv-side { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .sqlv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  }
+</style>
