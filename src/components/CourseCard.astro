@@ -1,5 +1,5 @@
 ---
-import { PRICE, spec, specCourses, teachers, pad, type Course } from "../data/academy";
+import { PRICE, specCourses, teachers, pad, type Course } from "../data/academy";
 interface Props { course: Course; index?: number; detailed?: boolean }
 const { course: c, index = 0, detailed = false } = Astro.props;
 const teacher = teachers.find((t) => t.courses.includes(c.id));
@@ -14,7 +14,7 @@ const total = specCourses.length;
     <img src={c.logo} alt="" loading="lazy" />
   </div>
   <div class="body">
-    <span class="eyebrow">{c.inSpec ? `Curso ${pad(c.n)} de ${pad(total)}` : "Curso independiente"}</span>
+    <span class="eyebrow">{detailed ? c.area : c.inSpec ? `Curso ${pad(c.n)} de ${pad(total)}` : "Curso independiente"}</span>
     <h3>{c.name}</h3>
     <p>{c.desc}</p>
     {detailed && (
@@ -23,7 +23,6 @@ const total = specCourses.length;
         {c.startDate && <div class="meta"><b>Inicio:</b> {c.startDate}</div>}
         {c.schedule && <div class="meta">{c.schedule}</div>}
         {teacher && <div class="meta">Docente: {teacher.name} · {teacher.company}</div>}
-        {c.inSpec && <span class="part">Parte de la {spec.name} →</span>}
       </>
     )}
     <div class="foot">

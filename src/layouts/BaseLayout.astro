@@ -74,10 +74,9 @@ const isFormacion = path === '/ruta-analista' || path === '/cursos' || path.star
           </div>
         </div>
         {nav.map(([href, label]) => <a href={href} class:list={{ on: path === href }}>{label}</a>)}
-        <a href={WA} target="_blank" rel="noopener" class="da-btn da-btn-sm da-nav-mobile-cta"><i class="fab fa-whatsapp"></i> Hablar con un asesor</a>
       </nav>
       <div class="da-header-cta">
-        <a href={WA} target="_blank" rel="noopener" class="da-icon-btn" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a href={WA} target="_blank" rel="noopener" class="da-icon-btn da-wa-mobile" aria-label="Hablar con un asesor por WhatsApp"><i class="fab fa-whatsapp"></i></a>
         <a href={WA} target="_blank" rel="noopener" class="da-btn da-btn-sm">Hablar con un asesor</a>
         <button type="button" class="da-icon-btn da-menu-btn" id="da-menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="da-nav">
           <i class="fas fa-bars" aria-hidden="true"></i>

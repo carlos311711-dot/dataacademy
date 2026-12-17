@@ -986,7 +986,7 @@ body { background: var(--bg-main); -webkit-font-smoothing: antialiased; }
 .da-drop-menu a:hover, .da-drop-menu a.on { background: rgba(93, 216, 232, .12); }
 .da-drop-menu a:hover b, .da-drop-menu a.on b { color: #5DD8E8; }
 .da-menu-btn { display: none; background: transparent; cursor: pointer; font-size: 16px; }
-.da-nav-mobile-cta { display: none; }
+.da-wa-mobile { display: none; } /* un solo CTA de WhatsApp: botón en escritorio, ícono en móvil */
 @media (max-width: 960px) {
   .da-menu-btn { display: grid; }
   .da-header-cta .da-btn { display: none; }
@@ -996,7 +996,7 @@ body { background: var(--bg-main); -webkit-font-smoothing: antialiased; }
   .da-drop-menu { position: static; margin-top: 4px; box-shadow: none; background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .08); display: none; opacity: 1; visibility: visible; transform: none; min-width: 0; }
   .da-drop:hover .da-drop-menu { display: none; }
   .da-drop.open .da-drop-menu { display: flex; }
-  .da-nav-mobile-cta { display: inline-flex; margin-top: 10px; width: 100%; }
+  .da-header-cta .da-wa-mobile { display: grid; }
 }
 
 
