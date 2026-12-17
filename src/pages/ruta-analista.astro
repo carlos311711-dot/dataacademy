@@ -1,4 +1,5 @@
 ---
+import YouTube from '../components/YouTube.astro';
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TeacherCard from "../components/TeacherCard.astro";
 import CtaBand from "../components/CtaBand.astro";
@@ -48,6 +49,7 @@ const steps = [
           <span class="limited"><span class="live-dot"></span>Cupos limitados</span>
         </div>
       </div>
+      <div class="hero-video rv"><YouTube id="NNJjE3TkRjs" title="Especialización Data Analyst" /></div>
     </div>
   </section>
 
@@ -332,6 +334,8 @@ const steps = [
   .muted { color: var(--text-muted); }
   .wide { width: 100%; }
   .pg-hero { padding-top: 48px; padding-bottom: 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px; align-items: center; }
+  .hero-video { grid-column: 1 / -1; width: 100%; max-width: 880px; justify-self: center; }
+  .hero-video .yt { margin-bottom: 0; }
   .trust { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--text-muted); }
   .trust span:first-child { color: var(--text-main); font-weight: 700; }
 
