@@ -985,10 +985,10 @@ body { background: var(--bg-main); -webkit-font-smoothing: antialiased; }
 .da-drop-menu a span { font-size: 12px; color: rgba(255, 255, 255, .62); }
 .da-drop-menu a:hover, .da-drop-menu a.on { background: rgba(93, 216, 232, .12); }
 .da-drop-menu a:hover b, .da-drop-menu a.on b { color: #5DD8E8; }
-.da-menu-btn { display: none; background: transparent; cursor: pointer; font-size: 16px; }
-.da-wa-mobile { display: none; } /* un solo CTA de WhatsApp: botón en escritorio, ícono en móvil */
+.da-header-cta .da-menu-btn { display: none; background: transparent; cursor: pointer; font-size: 16px; }
+.da-header-cta .da-wa-mobile { display: none; } /* un solo CTA de WhatsApp: botón en escritorio, ícono en móvil */
 @media (max-width: 960px) {
-  .da-menu-btn { display: grid; }
+  .da-header-cta .da-menu-btn { display: grid; }
   .da-header-cta .da-btn { display: none; }
   .da-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 24px 20px; background: rgba(6, 14, 42, .98); border-bottom: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .6); }
   .da-nav.open { display: flex; }
