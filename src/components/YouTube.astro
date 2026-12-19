@@ -1,35 +1,81 @@
 ---
-// Video de YouTube con "fachada": muestra la miniatura y solo carga el reproductor al hacer clic.
-// Así la página no baja ~1 MB de YouTube ni pone sus cookies hasta que la persona decide ver el video.
-// Sin JS, el enlace abre el video en YouTube.
+// Video de YouTube que arranca solo en silencio y activa el sonido a los 3 s.
+// Los navegadores NO dejan activar el sonido sin una interacción previa (clic/tecla) en la página:
+// si a los 3 s no la hubo, el sonido se activa con la primera interacción o con el botón "Activar sonido".
+// Sin JS (o con "reducir movimiento"), queda la miniatura que abre/carga el video al hacer clic.
 interface Props { id: string; title: string }
 const { id, title } = Astro.props;
 ---
-<a class="yt" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" data-id={id} data-title={title} aria-label={`Ver video: ${title}`}>
-  <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" width="480" height="360" />
-  <span class="yt-play" aria-hidden="true"><i class="fas fa-play"></i></span>
-</a>
+<div class="yt-box">
+  <a class="yt" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" data-id={id} data-title={title} aria-label={`Ver video: ${title}`}>
+    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" width="480" height="360" />
+    <span class="yt-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+  </a>
+  <button type="button" class="yt-sound" hidden><i class="fas fa-volume-up" aria-hidden="true"></i> Activar sonido</button>
+</div>
 
 <script>
-  document.querySelectorAll<HTMLAnchorElement>(".yt").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.id}?autoplay=1&rel=0`;
-      f.title = a.dataset.title!;
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      f.className = "yt";
-      a.replaceWith(f);
-      f.focus();
-    }),
-  );
+  const SOUND_DELAY = 3000;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const embed = (a: HTMLAnchorElement, muted: boolean) => {
+    const f = document.createElement("iframe");
+    const q = new URLSearchParams({ autoplay: "1", mute: muted ? "1" : "0", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin });
+    f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.id}?${q}`;
+    f.title = a.dataset.title!;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.className = "yt";
+    a.replaceWith(f);
+    return f;
+  };
+  // Comandos del IFrame API de YouTube por postMessage (sin cargar su script).
+  const cmd = (f: HTMLIFrameElement, func: string, args: unknown[] = []) =>
+    f.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+
+  document.querySelectorAll<HTMLElement>(".yt-box").forEach((box) => {
+    const a = box.querySelector<HTMLAnchorElement>("a.yt")!;
+    const btn = box.querySelector<HTMLButtonElement>(".yt-sound")!;
+
+    if (reduce) {
+      a.addEventListener("click", (e) => { e.preventDefault(); embed(a, false).focus(); });
+      return;
+    }
+
+    const f = embed(a, true);
+    let done = false;
+    const unmute = () => {
+      if (done) return;
+      done = true;
+      cmd(f, "unMute");
+      cmd(f, "setVolume", [100]);
+      cmd(f, "playVideo");
+      btn.hidden = true;
+      removeEventListener("pointerdown", unmute);
+      removeEventListener("keydown", unmute);
+    };
+    btn.addEventListener("click", unmute);
+    f.addEventListener("load", () => {
+      btn.hidden = false;
+      setTimeout(() => {
+        // ponytail: solo si el navegador ya lo permite; si no, espera la primera interacción.
+        if (navigator.userActivation?.hasBeenActive) unmute();
+        else { addEventListener("pointerdown", unmute); addEventListener("keydown", unmute); }
+      }, SOUND_DELAY);
+    });
+  });
 </script>
 
 <style is:global>
-  .yt { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 18px; overflow: hidden; background: #060e2a; box-shadow: 0 30px 60px -30px rgba(6, 14, 42, .45); margin-bottom: 32px; }
+  .yt-box { position: relative; margin-bottom: 32px; }
+  .yt { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 18px; overflow: hidden; background: #060e2a; box-shadow: 0 30px 60px -30px rgba(6, 14, 42, .45); }
   .yt img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
   .yt:hover img { transform: scale(1.03); }
   .yt-play { position: absolute; inset: 0; margin: auto; width: 72px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: #e62117; color: #fff; font-size: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transition: background .2s; }
   .yt:hover .yt-play, .yt:focus-visible .yt-play { background: #c4140c; }
+  .yt-sound { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 0; border-radius: 999px; background: #e62117; color: #fff; font: 700 13px/1 var(--font-body, inherit); cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); animation: yt-pulse 1.6s ease-in-out infinite; }
+  .yt-sound:hover { background: #c4140c; }
+  .yt-sound[hidden] { display: none; }
+  @keyframes yt-pulse { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .yt-sound { animation: none; } }
 </style>
