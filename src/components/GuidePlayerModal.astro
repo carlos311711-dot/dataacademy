@@ -1,0 +1,1340 @@
+---
+import { INTERACTIVE_GUIDES } from "../data/guiasInteractivas";
+import { PRICE } from "../data/academy";
+---
+
+<dialog id="guide-player-modal" class="gpm-dialog" aria-labelledby="gpm-mod-title">
+  <div class="gpm-shell">
+    <!-- Barra superior del estudio -->
+    <header class="gpm-header">
+      <div class="gpm-brand">
+        <img id="gpm-logo" src="" alt="" />
+        <div>
+          <span class="gpm-tool-kicker" id="gpm-tool-kicker">SQL · Guía interactiva</span>
+          <strong id="gpm-guide-title">Apuntes Interactivos</strong>
+        </div>
+      </div>
+
+      <div class="gpm-header-actions">
+        <span class="gpm-free-counter" id="gpm-free-counter">Módulo 1 de 4 gratis</span>
+        <button type="button" class="gpm-btn-ghost" id="gpm-toggle-img" aria-pressed="false">
+          <i class="fas fa-image" aria-hidden="true"></i>
+          <span>Ver apunte</span>
+        </button>
+        <button type="button" class="gpm-close" id="gpm-close" aria-label="Cerrar reproductor">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Cuerpo 2 columnas estilo DSA Animator -->
+    <div class="gpm-body">
+      <!-- Columna principal izquierda -->
+      <main class="gpm-main">
+        <!-- Vista interactiva (Módulos 1 al 4 gratis) -->
+        <div id="gpm-interactive-view">
+          <div class="gpm-mod-head">
+            <span class="gpm-mod-kicker" id="gpm-mod-kicker">MÓDULO 1 · GRATIS</span>
+            <h2 class="gpm-mod-title" id="gpm-mod-title">Cómo corre un SELECT real</h2>
+            <p class="gpm-mod-intro" id="gpm-mod-intro"></p>
+          </div>
+
+          <!-- Vista opcional del apunte visual (.webp) -->
+          <div class="gpm-apunte-box" id="gpm-apunte-box" hidden>
+            <div class="gpm-apunte-bar">
+              <span><i class="fas fa-book-open" aria-hidden="true"></i> Vista previa del apunte visual</span>
+              <button type="button" class="gpm-apunte-back" id="gpm-apunte-back">Volver al código interactivo</button>
+            </div>
+            <img id="gpm-apunte-img" src="" alt="" />
+          </div>
+
+          <!-- Bloque de código / fórmula con línea resaltada + botón Ejecutar -->
+          <div class="gpm-code-card" id="gpm-code-card">
+            <div class="gpm-code-top">
+              <div class="gpm-code-file">
+                <span class="gpm-dot"></span>
+                <code id="gpm-file-name">consulta.sql</code>
+                <span class="gpm-lang-pill" id="gpm-lang-pill">SQL Server</span>
+              </div>
+              <button type="button" class="gpm-run-btn" id="gpm-run-btn" aria-pressed="false">
+                <i class="fas fa-play" aria-hidden="true"></i>
+                <span>Ejecutar paso a paso</span>
+              </button>
+            </div>
+            <pre class="gpm-code-pre" id="gpm-code-pre"></pre>
+          </div>
+
+          <!-- Pipeline horizontal clickeable (punto por punto) -->
+          <div class="gpm-pipeline" id="gpm-pipeline" role="tablist" aria-label="Pasos de ejecución"></div>
+
+          <!-- Explicación del paso activo -->
+          <div class="gpm-insight" id="gpm-insight">
+            <div class="gpm-insight-head">
+              <code id="gpm-insight-snippet">FROM empleados_ventas</code>
+              <span class="gpm-insight-note" id="gpm-insight-note">6 filas cargadas</span>
+            </div>
+            <p id="gpm-insight-text"></p>
+          </div>
+
+          <!-- Tabla de salida en vivo -->
+          <div class="gpm-table-wrap">
+            <table class="gpm-table" id="gpm-table">
+              <thead id="gpm-thead"></thead>
+              <tbody id="gpm-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Navegación inferior -->
+          <footer class="gpm-foot">
+            <button type="button" class="gpm-nav-btn" id="gpm-prev">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              <span>Anterior</span>
+            </button>
+            <span class="gpm-step-indicator" id="gpm-step-indicator">Paso 1 de 4</span>
+            <button type="button" class="gpm-nav-btn gpm-nav-primary" id="gpm-next">
+              <span id="gpm-next-label">Siguiente paso</span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </footer>
+        </div>
+
+        <!-- Vista de bloqueo / intriga (Módulos 5 al 8) -->
+        <div id="gpm-locked-view" class="gpm-locked-view" hidden>
+          <div class="gpm-lock-teaser">
+            <span class="gpm-lock-badge">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              <span id="gpm-lock-mod-kicker">MÓDULO 5 DE 8 · NIVEL PRO</span>
+            </span>
+            <h3 id="gpm-lock-title">¡Te quedaste justo en lo mejor!</h3>
+            <p class="gpm-lock-cliff" id="gpm-lock-cliff"></p>
+
+            <!-- Código teaser parcialmente difuminado para generar intriga -->
+            <div class="gpm-teaser-code-wrap">
+              <div class="gpm-teaser-code-head">
+                <code id="gpm-teaser-file">avanzado.sql</code>
+                <span>Vista previa bloqueada 🔒</span>
+              </div>
+              <pre class="gpm-teaser-pre" id="gpm-teaser-pre"></pre>
+              <div class="gpm-teaser-blur-fade" aria-hidden="true"></div>
+            </div>
+
+            <div class="gpm-lock-box">
+              <strong>Lo que desbloqueas en los Módulos 5 al 8 del curso en vivo:</strong>
+              <ul id="gpm-lock-list"></ul>
+              <div class="gpm-lock-actions">
+                <button type="button" class="gpm-unlock-cta" id="gpm-unlock-cta">
+                  <i class="fas fa-unlock-alt" aria-hidden="true"></i>
+                  <span>Dejar mis datos y ver info del curso (S/ {PRICE.course})</span>
+                </button>
+                <button type="button" class="gpm-back-free" id="gpm-back-free">
+                  ← Volver a los módulos gratis
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Columna derecha: Dataset + Ruta completa de 8 módulos -->
+      <aside class="gpm-sidebar">
+        <section class="gpm-side-card">
+          <div class="gpm-side-head">
+            <strong id="gpm-ds-name">Tabla: empleados_ventas</strong>
+            <span id="gpm-ds-rows">6 filas</span>
+          </div>
+          <p class="gpm-ds-desc" id="gpm-ds-desc"></p>
+          <ul class="gpm-schema-list" id="gpm-schema-list"></ul>
+        </section>
+
+        <section class="gpm-side-card gpm-syllabus-card">
+          <div class="gpm-side-head">
+            <strong>Ruta del curso</strong>
+            <span id="gpm-duration">8 módulos</span>
+          </div>
+          <p class="gpm-syllabus-hint">4 módulos gratis interactivos · 4 avanzados 🔒</p>
+          <ol class="gpm-syllabus-list" id="gpm-syllabus-list"></ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/json" id="interactive-guides-data" set:html={JSON.stringify(INTERACTIVE_GUIDES)}></script>
+
+<script>
+  (() => {
+    const dataEl = document.getElementById("interactive-guides-data");
+    const modal = document.getElementById("guide-player-modal") as HTMLDialogElement | null;
+    if (!dataEl || !modal) return;
+
+    const guides: any[] = JSON.parse(dataEl.textContent || "[]");
+    const byId = Object.fromEntries(guides.map((g) => [g.id, g]));
+
+    // DOM refs
+    const elLogo = document.getElementById("gpm-logo") as HTMLImageElement;
+    const elToolKicker = document.getElementById("gpm-tool-kicker")!;
+    const elGuideTitle = document.getElementById("gpm-guide-title")!;
+    const elFreeCounter = document.getElementById("gpm-free-counter")!;
+    const btnToggleImg = document.getElementById("gpm-toggle-img") as HTMLButtonElement;
+    const btnClose = document.getElementById("gpm-close") as HTMLButtonElement;
+
+    const interactiveView = document.getElementById("gpm-interactive-view")!;
+    const lockedView = document.getElementById("gpm-locked-view")!;
+    const elModKicker = document.getElementById("gpm-mod-kicker")!;
+    const elModTitle = document.getElementById("gpm-mod-title")!;
+    const elModIntro = document.getElementById("gpm-mod-intro")!;
+    const apunteBox = document.getElementById("gpm-apunte-box")!;
+    const apunteImg = document.getElementById("gpm-apunte-img") as HTMLImageElement;
+    const btnApunteBack = document.getElementById("gpm-apunte-back") as HTMLButtonElement;
+
+    const elFileName = document.getElementById("gpm-file-name")!;
+    const elLangPill = document.getElementById("gpm-lang-pill")!;
+    const btnRun = document.getElementById("gpm-run-btn") as HTMLButtonElement;
+    const elCodePre = document.getElementById("gpm-code-pre")!;
+    const elPipeline = document.getElementById("gpm-pipeline")!;
+    const elInsightSnippet = document.getElementById("gpm-insight-snippet")!;
+    const elInsightNote = document.getElementById("gpm-insight-note")!;
+    const elInsightText = document.getElementById("gpm-insight-text")!;
+    const elThead = document.getElementById("gpm-thead")!;
+    const elTbody = document.getElementById("gpm-tbody")!;
+    const btnPrev = document.getElementById("gpm-prev") as HTMLButtonElement;
+    const btnNext = document.getElementById("gpm-next") as HTMLButtonElement;
+    const elNextLabel = document.getElementById("gpm-next-label")!;
+    const elStepIndicator = document.getElementById("gpm-step-indicator")!;
+
+    // Lock screen refs
+    const elLockModKicker = document.getElementById("gpm-lock-mod-kicker")!;
+    const elLockTitle = document.getElementById("gpm-lock-title")!;
+    const elLockCliff = document.getElementById("gpm-lock-cliff")!;
+    const elTeaserFile = document.getElementById("gpm-teaser-file")!;
+    const elTeaserPre = document.getElementById("gpm-teaser-pre")!;
+    const elLockList = document.getElementById("gpm-lock-list")!;
+    const btnUnlockCta = document.getElementById("gpm-unlock-cta") as HTMLButtonElement;
+    const btnBackFree = document.getElementById("gpm-back-free") as HTMLButtonElement;
+
+    // Sidebar refs
+    const elDsName = document.getElementById("gpm-ds-name")!;
+    const elDsRows = document.getElementById("gpm-ds-rows")!;
+    const elDsDesc = document.getElementById("gpm-ds-desc")!;
+    const elSchemaList = document.getElementById("gpm-schema-list")!;
+    const elDuration = document.getElementById("gpm-duration")!;
+    const elSyllabusList = document.getElementById("gpm-syllabus-list")!;
+
+    let currentGuide: any = null;
+    let modIdx = 0;
+    let stepIdx = 0;
+    let lastFreeModIdx = 0;
+    let visitedMods = new Set<number>();
+    let timer: number | null = null;
+
+    function stopAuto() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      btnRun.setAttribute("aria-pressed", "false");
+      btnRun.innerHTML = `<i class="fas fa-play" aria-hidden="true"></i><span>Ejecutar paso a paso</span>`;
+    }
+
+    function startAuto() {
+      stopAuto();
+      btnRun.setAttribute("aria-pressed", "true");
+      btnRun.innerHTML = `<i class="fas fa-pause" aria-hidden="true"></i><span>Pausar</span>`;
+      timer = window.setInterval(() => {
+        advanceStep(true);
+      }, 2200);
+    }
+
+    function escapeHtml(s: string) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSidebar() {
+      if (!currentGuide) return;
+      elDsName.textContent = currentGuide.dataset.name;
+      elDsRows.textContent = currentGuide.dataset.rowCount;
+      elDsDesc.textContent = currentGuide.dataset.description;
+      elDuration.textContent = currentGuide.durationLabel;
+
+      elSchemaList.innerHTML = currentGuide.dataset.columns
+        .map(
+          (c: any) =>
+            `<li><code>${escapeHtml(c.name)}</code><span>${escapeHtml(c.type)}</span></li>`
+        )
+        .join("");
+
+      elSyllabusList.innerHTML = currentGuide.modules
+        .map((m: any, idx: number) => {
+          const isActive = idx === modIdx;
+          const isDone = !m.locked && visitedMods.has(idx) && !isActive;
+          const badgeContent = m.locked
+            ? `<i class="fas fa-lock"></i>`
+            : isDone
+            ? `<i class="fas fa-check"></i>`
+            : String(m.num);
+          return `
+            <li>
+              <button
+                type="button"
+                class="gpm-syl-item ${isActive ? "is-active" : ""} ${m.locked ? "is-locked" : ""} ${isDone ? "is-done" : ""}"
+                data-mod-idx="${idx}"
+              >
+                <span class="gpm-syl-num">${badgeContent}</span>
+                <span class="gpm-syl-text">
+                  <strong>${escapeHtml(m.title)}</strong>
+                  <small>${escapeHtml(m.subtitle)}</small>
+                </span>
+              </button>
+            </li>
+          `;
+        })
+        .join("");
+
+      elSyllabusList.querySelectorAll<HTMLButtonElement>("[data-mod-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopAuto();
+          const targetIdx = Number(btn.dataset.modIdx);
+          selectModule(targetIdx, 0);
+        });
+      });
+    }
+
+    function renderView() {
+      if (!currentGuide) return;
+      const mod = currentGuide.modules[modIdx];
+      const freeCount = currentGuide.modules.filter((m: any) => !m.locked).length;
+
+      elLogo.src = currentGuide.logo;
+      elLogo.alt = currentGuide.tool;
+      elToolKicker.textContent = `${currentGuide.tool} · Estudio interactivo`;
+      elGuideTitle.textContent = currentGuide.title;
+
+      renderSidebar();
+
+      if (mod.locked) {
+        stopAuto();
+        interactiveView.hidden = true;
+        lockedView.hidden = false;
+        btnToggleImg.hidden = true;
+        elFreeCounter.textContent = `Módulo ${mod.num} bloqueado 🔒`;
+
+        elLockModKicker.textContent = `MÓDULO ${mod.num} DE ${currentGuide.modules.length} · NIVEL PRO`;
+        elLockTitle.textContent = `¡Te quedaste justo en "${mod.title}"!`;
+        elLockCliff.textContent = mod.cliffhanger || "";
+        elTeaserFile.textContent = currentGuide.fileName;
+        elTeaserPre.innerHTML = (mod.teaserCode || [])
+          .map(
+            (line: string, i: number) =>
+              `<div class="gpm-code-line"><span class="gpm-ln">${i + 1}</span><span>${escapeHtml(line)}</span></div>`
+          )
+          .join("");
+
+        const lockedMods = currentGuide.modules.filter((m: any) => m.locked);
+        elLockList.innerHTML = lockedMods
+          .map(
+            (m: any) =>
+              `<li><i class="fas fa-lock" aria-hidden="true"></i> <span><strong>Módulo ${m.num}: ${escapeHtml(m.title)}</strong> — ${escapeHtml(m.subtitle)}</span></li>`
+          )
+          .join("");
+        return;
+      }
+
+      // Free interactive module
+      lastFreeModIdx = modIdx;
+      visitedMods.add(modIdx);
+      interactiveView.hidden = false;
+      lockedView.hidden = true;
+      btnToggleImg.hidden = false;
+      apunteBox.hidden = true;
+      btnToggleImg.setAttribute("aria-pressed", "false");
+      btnToggleImg.innerHTML = `<i class="fas fa-image" aria-hidden="true"></i><span>Ver apunte</span>`;
+
+      const step = mod.steps[stepIdx];
+      elFreeCounter.textContent = `Módulo ${mod.num} de ${freeCount} gratis`;
+      elModKicker.textContent = `MÓDULO ${mod.num} · ${currentGuide.langBadge.toUpperCase()} · GRATIS`;
+      elModTitle.textContent = mod.title;
+      elModIntro.textContent = mod.intro || "";
+      apunteImg.src = mod.previewImg || currentGuide.previews[0];
+      apunteImg.alt = `Apunte visual de ${mod.title}`;
+
+      elFileName.textContent = currentGuide.fileName;
+      elLangPill.textContent = currentGuide.langBadge;
+
+      // Render code with active lines highlighted
+      const activeSet = new Set<number>(step.activeLines || []);
+      elCodePre.innerHTML = (mod.codeLines || [])
+        .map((line: string, i: number) => {
+          const ln = i + 1;
+          const activeClass = activeSet.has(ln) ? "is-highlight" : "";
+          return `<div class="gpm-code-line ${activeClass}"><span class="gpm-ln">${ln}</span><code>${escapeHtml(line)}</code></div>`;
+        })
+        .join("");
+
+      // Render clickable pipeline step cards
+      elPipeline.innerHTML = mod.steps
+        .map(
+          (st: any, idx: number) => `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${idx === stepIdx}"
+            class="gpm-pipe-card ${idx === stepIdx ? "is-active" : ""} ${idx < stepIdx ? "is-past" : ""}"
+            data-step-idx="${idx}"
+          >
+            <div class="gpm-pipe-top">
+              <strong>${escapeHtml(st.stage)}</strong>
+              <span class="gpm-pipe-num">${st.order}</span>
+            </div>
+            <span class="gpm-pipe-snip">${escapeHtml(st.snippet)}</span>
+            <span class="gpm-pipe-badge">${escapeHtml(st.badge)}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      elPipeline.querySelectorAll<HTMLButtonElement>("[data-step-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopAuto();
+          stepIdx = Number(btn.dataset.stepIdx);
+          renderView();
+        });
+      });
+
+      // Insight box
+      elInsightSnippet.textContent = step.snippet;
+      elInsightNote.textContent = step.table.summaryNote || "";
+      elInsightText.textContent = step.explanation;
+
+      // Output table
+      const hCol = step.table.highlightCol;
+      const hRows = new Set<number>(step.table.highlightRows || []);
+      elThead.innerHTML = `<tr>${step.table.headers
+        .map((h: string, ci: number) => `<th class="${ci === hCol ? "is-hl-col" : ""}">${escapeHtml(h)}</th>`)
+        .join("")}</tr>`;
+      elTbody.innerHTML = step.table.rows
+        .map(
+          (row: any[], ri: number) =>
+            `<tr class="${hRows.has(ri) ? "is-hl-row" : ""}">${row
+              .map(
+                (cell: any, ci: number) =>
+                  `<td class="${ci === hCol ? "is-hl-col" : ""}">${escapeHtml(cell)}</td>`
+              )
+              .join("")}</tr>`
+        )
+        .join("");
+
+      // Footer nav
+      btnPrev.disabled = modIdx === 0 && stepIdx === 0;
+      elStepIndicator.textContent = `Paso ${stepIdx + 1} de ${mod.steps.length} · Módulo ${mod.num}/${freeCount}`;
+
+      const isLastStepOfMod = stepIdx === mod.steps.length - 1;
+      const nextMod = currentGuide.modules[modIdx + 1];
+      if (!isLastStepOfMod) {
+        elNextLabel.textContent = "Siguiente paso";
+      } else if (nextMod && !nextMod.locked) {
+        elNextLabel.textContent = `Ir al Módulo ${nextMod.num}`;
+      } else {
+        elNextLabel.textContent = "Continuar al Módulo 5 🔒";
+      }
+    }
+
+    function selectModule(newModIdx: number, newStepIdx = 0) {
+      modIdx = newModIdx;
+      stepIdx = newStepIdx;
+      renderView();
+    }
+
+    function advanceStep(fromAuto = false) {
+      if (!currentGuide) return;
+      const mod = currentGuide.modules[modIdx];
+      if (mod.locked) {
+        stopAuto();
+        return;
+      }
+      if (stepIdx < mod.steps.length - 1) {
+        stepIdx += 1;
+        renderView();
+      } else {
+        // Finished this module
+        if (fromAuto) {
+          stopAuto();
+          return;
+        }
+        if (modIdx + 1 < currentGuide.modules.length) {
+          modIdx += 1;
+          stepIdx = 0;
+          renderView();
+        }
+      }
+    }
+
+    function prevStep() {
+      if (!currentGuide) return;
+      stopAuto();
+      if (stepIdx > 0) {
+        stepIdx -= 1;
+        renderView();
+      } else if (modIdx > 0) {
+        modIdx -= 1;
+        const prevMod = currentGuide.modules[modIdx];
+        stepIdx = prevMod.steps ? prevMod.steps.length - 1 : 0;
+        renderView();
+      }
+    }
+
+    function openGuide(guideId: string) {
+      const g = byId[guideId];
+      if (!g) return;
+      currentGuide = g;
+      modIdx = 0;
+      stepIdx = 0;
+      lastFreeModIdx = 0;
+      visitedMods = new Set([0]);
+      stopAuto();
+      renderView();
+      modal?.showModal();
+    }
+
+    // Bind buttons
+    btnRun.addEventListener("click", () => {
+      if (timer !== null) {
+        stopAuto();
+      } else {
+        const mod = currentGuide?.modules[modIdx];
+        if (mod && !mod.locked && stepIdx === mod.steps.length - 1) {
+          stepIdx = 0;
+          renderView();
+        }
+        startAuto();
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      stopAuto();
+      advanceStep(false);
+    });
+
+    btnPrev.addEventListener("click", prevStep);
+
+    btnToggleImg.addEventListener("click", () => {
+      const isShowing = !apunteBox.hidden;
+      apunteBox.hidden = isShowing;
+      btnToggleImg.setAttribute("aria-pressed", String(!isShowing));
+      btnToggleImg.innerHTML = isShowing
+        ? `<i class="fas fa-image" aria-hidden="true"></i><span>Ver apunte</span>`
+        : `<i class="fas fa-code" aria-hidden="true"></i><span>Ver código</span>`;
+    });
+
+    btnApunteBack.addEventListener("click", () => {
+      apunteBox.hidden = true;
+      btnToggleImg.setAttribute("aria-pressed", "false");
+      btnToggleImg.innerHTML = `<i class="fas fa-image" aria-hidden="true"></i><span>Ver apunte</span>`;
+    });
+
+    btnBackFree.addEventListener("click", () => {
+      selectModule(lastFreeModIdx, 0);
+    });
+
+    btnUnlockCta.addEventListener("click", () => {
+      if (!currentGuide) return;
+      const lockedMod = currentGuide.modules[modIdx];
+      stopAuto();
+      modal.close();
+      (window as any).openResourceLeadModal?.({
+        id: currentGuide.id,
+        title: `${currentGuide.title} · ${lockedMod?.title || "Nivel Avanzado"}`,
+        tool: currentGuide.tool,
+        courseHref: currentGuide.courseHref,
+        courseLabel: currentGuide.courseLabel,
+      });
+    });
+
+    btnClose.addEventListener("click", () => {
+      stopAuto();
+      modal.close();
+    });
+
+    modal.addEventListener("close", stopAuto);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        stopAuto();
+        modal.close();
+      }
+    });
+
+    // Global opener + bind any [data-open-guide] triggers
+    (window as any).openInteractiveGuide = openGuide;
+    document.querySelectorAll<HTMLElement>("[data-open-guide]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const id = el.dataset.openGuide;
+        if (id) openGuide(id);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .gpm-dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    max-width: min(1140px, calc(100vw - 24px));
+    width: 100%;
+    overflow: visible;
+    color: #e2e8f0;
+  }
+  .gpm-dialog::backdrop {
+    background: rgba(8, 13, 25, 0.8);
+    backdrop-filter: blur(8px);
+  }
+
+  .gpm-shell {
+    background: #0d1321;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    max-height: min(90vh, 860px);
+  }
+
+  /* Header */
+  .gpm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 18px;
+    background: #090e1a;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .gpm-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .gpm-brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    padding: 4px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.94);
+  }
+  .gpm-tool-kicker {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #38bdf8;
+  }
+  .gpm-brand strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gpm-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .gpm-free-counter {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+  .gpm-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    font: 600 12px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .gpm-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(148, 163, 184, 0.45);
+  }
+  .gpm-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .gpm-close:hover {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fff;
+  }
+
+  /* Body 2-column layout */
+  .gpm-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 18px;
+    padding: 18px;
+    overflow-y: auto;
+    align-items: start;
+  }
+
+  .gpm-main {
+    min-width: 0;
+  }
+  .gpm-mod-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    margin-bottom: 4px;
+  }
+  .gpm-mod-title {
+    margin: 0 0 6px;
+    font: 800 clamp(20px, 2.4vw, 26px)/1.18 "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+  .gpm-mod-intro {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #94a3b8;
+  }
+
+  /* Optional apunte preview */
+  .gpm-apunte-box {
+    margin-bottom: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: #090e1a;
+    overflow: hidden;
+  }
+  .gpm-apunte-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #7dd3fc;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .gpm-apunte-back {
+    border: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: 700 12px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .gpm-apunte-box img {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    background: #111827;
+    padding: 8px;
+  }
+
+  /* Code card */
+  .gpm-code-card {
+    background: #11192c;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .gpm-code-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: rgba(9, 14, 26, 0.7);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .gpm-code-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+  .gpm-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38bdf8;
+  }
+  .gpm-lang-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .gpm-run-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 9px;
+    border: 0;
+    background: linear-gradient(135deg, #2563eb, #0284c7);
+    color: #fff;
+    font: 700 12px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.65);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+  .gpm-run-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .gpm-code-pre {
+    margin: 0;
+    padding: 12px 0;
+    font: 500 13px/1.65 "JetBrains Mono", "Fira Code", Consolas, monospace;
+    overflow-x: auto;
+  }
+  .gpm-code-pre :global(.gpm-code-line) {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 2px 14px;
+    border-left: 3px solid transparent;
+    color: #cbd5e1;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .gpm-code-pre :global(.gpm-code-line.is-highlight) {
+    background: rgba(250, 204, 21, 0.14);
+    border-left-color: #facc15;
+    color: #fef08a;
+  }
+  .gpm-code-pre :global(.gpm-ln) {
+    user-select: none;
+    width: 18px;
+    text-align: right;
+    color: #475569;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+
+  /* Horizontal pipeline cards (like DSA Animator) */
+  .gpm-pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .gpm-pipeline :global(.gpm-pipe-card) {
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #131c31;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+  }
+  .gpm-pipeline :global(.gpm-pipe-card:hover) {
+    border-color: rgba(56, 189, 248, 0.45);
+    transform: translateY(-1px);
+  }
+  .gpm-pipeline :global(.gpm-pipe-card.is-active) {
+    background: rgba(37, 99, 235, 0.2);
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+  }
+  .gpm-pipeline :global(.gpm-pipe-card.is-past) {
+    border-color: rgba(34, 197, 94, 0.35);
+  }
+  .gpm-pipeline :global(.gpm-pipe-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .gpm-pipeline :global(.gpm-pipe-top strong) {
+    font-size: 12px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .gpm-pipeline :global(.gpm-pipe-num) {
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+    color: #e2e8f0;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .gpm-pipeline :global(.gpm-pipe-card.is-active .gpm-pipe-num) {
+    background: #38bdf8;
+    color: #090e1a;
+  }
+  .gpm-pipeline :global(.gpm-pipe-snip) {
+    font: 500 11px/1.3 "JetBrains Mono", Consolas, monospace;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gpm-pipeline :global(.gpm-pipe-badge) {
+    font-size: 10px;
+    font-weight: 700;
+    color: #facc15;
+    margin-top: 2px;
+  }
+
+  /* Insight callout */
+  .gpm-insight {
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    margin-bottom: 12px;
+  }
+  .gpm-insight-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .gpm-insight-head code {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+  .gpm-insight-note {
+    font-size: 11px;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .gpm-insight p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: #e2e8f0;
+  }
+
+  /* Live output table */
+  .gpm-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0b1120;
+    margin-bottom: 14px;
+  }
+  .gpm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .gpm-table :global(th) {
+    text-align: left;
+    padding: 8px 12px;
+    background: #131c31;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 11.5px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    white-space: nowrap;
+  }
+  .gpm-table :global(td) {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+  .gpm-table :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+  .gpm-table :global(th.is-hl-col) {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+  }
+  .gpm-table :global(td.is-hl-col) {
+    background: rgba(56, 189, 248, 0.08);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+  .gpm-table :global(tr.is-hl-row td) {
+    background: rgba(16, 185, 129, 0.12);
+    color: #a7f3d0;
+    font-weight: 600;
+  }
+
+  /* Footer nav */
+  .gpm-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .gpm-step-indicator {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .gpm-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: #131c31;
+    color: #e2e8f0;
+    font: 700 12.5px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .gpm-nav-btn:hover:not(:disabled) {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .gpm-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .gpm-nav-primary {
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    border-color: transparent;
+    color: #fff;
+  }
+  .gpm-nav-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+  }
+
+  /* Sidebar */
+  .gpm-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gpm-side-card {
+    background: #11192c;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px;
+    padding: 13px;
+  }
+  .gpm-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .gpm-side-head strong {
+    font-size: 13px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .gpm-side-head span {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .gpm-ds-desc {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #94a3b8;
+  }
+  .gpm-schema-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .gpm-schema-list :global(li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+  }
+  .gpm-schema-list :global(li:last-child) {
+    border-bottom: 0;
+  }
+  .gpm-schema-list :global(code) {
+    color: #38bdf8;
+    font-weight: 600;
+  }
+  .gpm-schema-list :global(span) {
+    color: #64748b;
+    font-size: 10.5px;
+  }
+
+  .gpm-syllabus-hint {
+    margin: 0 0 10px;
+    font-size: 11px;
+    color: #7dd3fc;
+  }
+  .gpm-syllabus-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item) {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 9px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item:hover) {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item.is-active) {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item.is-locked) {
+    opacity: 0.78;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item.is-locked:hover) {
+    opacity: 1;
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  .gpm-syllabus-list :global(.gpm-syl-num) {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item.is-active .gpm-syl-num) {
+    background: #38bdf8;
+    color: #090e1a;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item.is-done .gpm-syl-num) {
+    background: rgba(16, 185, 129, 0.22);
+    color: #34d399;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-item.is-locked .gpm-syl-num) {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-text) {
+    min-width: 0;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-text strong) {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1.3;
+  }
+  .gpm-syllabus-list :global(.gpm-syl-text small) {
+    display: block;
+    font-size: 10.5px;
+    color: #64748b;
+    line-height: 1.35;
+    margin-top: 1px;
+  }
+
+  /* Cliffhanger Lock Screen */
+  .gpm-locked-view {
+    padding: 6px 2px;
+  }
+  .gpm-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .gpm-lock-teaser h3 {
+    margin: 0 0 8px;
+    font: 800 clamp(21px, 2.5vw, 27px)/1.18 "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    color: #fff;
+  }
+  .gpm-lock-cliff {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+  .gpm-teaser-code-wrap {
+    position: relative;
+    border-radius: 14px;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    background: #0b1120;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .gpm-teaser-code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 13px;
+    background: rgba(245, 158, 11, 0.08);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.16);
+    font-size: 11.5px;
+    color: #fbbf24;
+    font-weight: 700;
+  }
+  .gpm-teaser-pre {
+    margin: 0;
+    padding: 12px 14px;
+    font: 500 12.5px/1.65 "JetBrains Mono", Consolas, monospace;
+    color: #94a3b8;
+    filter: blur(2.6px);
+    user-select: none;
+  }
+  .gpm-teaser-blur-fade {
+    position: absolute;
+    inset: 34px 0 0;
+    background: linear-gradient(180deg, rgba(11, 17, 32, 0.15) 0%, rgba(11, 17, 32, 0.85) 100%);
+    pointer-events: none;
+  }
+  .gpm-lock-box {
+    padding: 16px;
+    border-radius: 14px;
+    background: #11192c;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .gpm-lock-box > strong {
+    display: block;
+    font-size: 13.5px;
+    color: #f8fafc;
+    margin-bottom: 10px;
+  }
+  .gpm-lock-box ul {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .gpm-lock-box :global(li) {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .gpm-lock-box :global(li i) {
+    color: #fbbf24;
+    margin-top: 3px;
+    font-size: 11px;
+  }
+  .gpm-lock-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .gpm-unlock-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 11px;
+    border: 0;
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    color: #fff;
+    font: 700 13.5px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 10px 26px -8px rgba(37, 99, 235, 0.7);
+  }
+  .gpm-unlock-cta:hover {
+    filter: brightness(1.08);
+  }
+  .gpm-back-free {
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: transparent;
+    color: #cbd5e1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font: 600 12.5px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .gpm-back-free:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  @media (max-width: 860px) {
+    .gpm-body {
+      grid-template-columns: 1fr;
+      padding: 14px;
+    }
+    .gpm-free-counter {
+      display: none;
+    }
+    .gpm-header {
+      padding: 11px 14px;
+    }
+  }
+</style>

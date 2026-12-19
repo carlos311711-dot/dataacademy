@@ -1,0 +1,2322 @@
+---
+import {
+  LEAD_ENDPOINT_URL,
+  SQL_CHULETA_CLASSES,
+  SQL_LEAD_SITUATIONS,
+} from "../data/sqlChuletas";
+import { PRICE, spec, wa } from "../data/academy";
+
+const SQL_MODULES = SQL_CHULETA_CLASSES;
+const initial = SQL_MODULES[0];
+const initialPreset = initial.presets[0];
+const initialStep = initialPreset.steps[0];
+const waSqlLab = wa(
+  `Hola, estuve probando el Laboratorio Interactivo de SQL en Recursos Gratuitos y quiero información sobre el curso SQL for Data Analyst (S/ ${PRICE.course}).`,
+);
+---
+
+<div class="sql-lab" id="sql-lab-root">
+  <!-- Saludo dinámico tras desbloquear el Lead Gate -->
+  <div class="lab-welcome" id="lab-welcome-banner" role="status" aria-live="polite" hidden>
+    <div class="lab-welcome-ico" aria-hidden="true">
+      <i class="fas fa-unlock"></i>
+    </div>
+    <p id="lab-welcome-text">¡Bienvenido! Ya tienes acceso completo a todas las chuletas.</p>
+  </div>
+  <!-- Cabecera de filtro por nivel + progreso guardado en localStorage -->
+  <div class="lab-toolbar rv">
+    <div class="da-pills lab-filters" role="tablist" aria-label="Filtrar clases SQL por nivel">
+      <button type="button" class="on" data-lab-filter="all">
+        Todos <small>{SQL_MODULES.length}</small>
+      </button>
+      <button type="button" data-lab-filter="basico">
+        Básico <small>{SQL_MODULES.filter((m) => m.level === "basico").length}</small>
+      </button>
+      <button type="button" data-lab-filter="intermedio">
+        Intermedio <small>{SQL_MODULES.filter((m) => m.level === "intermedio").length}</small>
+      </button>
+      <button type="button" data-lab-filter="avanzado">
+        Avanzado <small>{SQL_MODULES.filter((m) => m.level === "avanzado").length}</small>
+      </button>
+    </div>
+
+    <div class="lab-progress" aria-live="polite">
+      <div class="lab-progress-meta">
+        <span>Progreso del laboratorio</span>
+        <strong id="lab-progress-text">0 / {SQL_MODULES.length} completados</strong>
+      </div>
+      <div class="lab-progress-track" aria-hidden="true">
+        <div class="lab-progress-fill" id="lab-progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Galería minimalista de las 3 Clases de SQL -->
+  <div class="lab-grid" id="lab-cards-grid">
+    {SQL_MODULES.map((m, idx) => (
+      <article
+        class:list={["lab-card rv", { "is-active": idx === 0, "is-locked": m.lockedByDefault }]}
+        style={`--d:${(idx * 0.04).toFixed(2)}s`}
+        data-lab-card={m.id}
+        data-lab-level={m.level}
+        data-locked-default={m.lockedByDefault ? "1" : "0"}
+        tabindex="0"
+        role="button"
+        aria-pressed={idx === 0 ? "true" : "false"}
+      >
+        <div class="lab-card-top">
+          <span class="lab-class-tag">{m.classTag}</span>
+          <div class="lab-card-badges">
+            <span class={`lab-lvl lvl-${m.level}`}>{m.levelLabel}</span>
+            {m.lockedByDefault && (
+              <span class="lab-lock-chip" data-card-lock title="Requiere registro gratuito">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+              </span>
+            )}
+            <span class="lab-done-dot" title="Módulo completado" aria-label="Completado" hidden>
+              <i class="fas fa-check" aria-hidden="true"></i>
+            </span>
+          </div>
+        </div>
+
+        <h3>{m.title}</h3>
+        <p>{m.shortDesc}</p>
+
+        <div class="lab-card-foot">
+          <span class="lab-dataset">{m.datasetTag.split("·")[0].trim()}</span>
+          <span class="lab-open-lbl" data-card-cta>
+            {m.lockedByDefault ? (
+              <>
+                <i class="fas fa-lock" aria-hidden="true"></i> Desbloquear
+              </>
+            ) : (
+              <>
+                Explorar <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </>
+            )}
+          </span>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <!-- Escenario Interactivo Horizontal -->
+  <div class="lab-stage" id="sql-lab-stage" aria-live="polite">
+    <!-- Top bar: título + controles Play / Anterior / Siguiente / Reiniciar -->
+    <div class="lab-stage-top">
+      <div class="lab-stage-id">
+        <div class="lab-meta-line">
+          <span class="lab-meta-class" id="lab-class-tag">{initial.classTag}</span>
+          <span class="lab-dot" aria-hidden="true">·</span>
+          <span class="lab-meta-lvl" id="lab-level-tag">{initial.levelLabel}</span>
+          <span class="lab-dot" aria-hidden="true">·</span>
+          <span class="lab-meta-ds" id="lab-dataset-tag">{initial.datasetTag}</span>
+        </div>
+        <h3 id="lab-title">{initial.title}</h3>
+        <p id="lab-subtitle">{initial.conceptSubtitle}</p>
+      </div>
+
+      <div class="lab-controls" role="group" aria-label="Controles de ejecución paso a paso">
+        <button type="button" id="lab-prev" class="lab-btn" aria-label="Paso anterior" disabled>
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          <span>Anterior</span>
+        </button>
+
+        <button type="button" id="lab-play" class="lab-btn lab-btn-play" aria-pressed="false">
+          <i class="fas fa-play" aria-hidden="true"></i>
+          <span>Play</span>
+        </button>
+
+        <button type="button" id="lab-next" class="lab-btn lab-btn-primary">
+          <span>Siguiente</span>
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+
+        <button
+          type="button"
+          id="lab-reset"
+          class="lab-btn lab-btn-icon"
+          aria-label="Reiniciar paso 1"
+          title="Reiniciar al paso 1"
+        >
+          <i class="fas fa-rotate-left" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso del módulo + pasos horizontales clickeables -->
+    <div class="lab-step-track" aria-hidden="true">
+      <div
+        class="lab-step-fill"
+        id="lab-step-fill"
+        style={`width:${(1 / initialPreset.steps.length) * 100}%`}
+      ></div>
+    </div>
+
+    <div class="lab-pipeline-bar">
+      <div class="lab-pipeline" id="lab-pipeline" role="tablist" aria-label="Pasos de ejecución"></div>
+      <span class="lab-step-counter" id="lab-step-counter">
+        Paso 1 de {initialPreset.steps.length}
+      </span>
+    </div>
+
+    <!-- Switches / Presets en vivo (ej. INNER / LEFT / RIGHT JOIN o consultas de clase) -->
+    <div class="lab-presets-bar" id="lab-presets-bar">
+      <span class="lab-presets-label" id="lab-presets-label">Prueba en vivo:</span>
+      <div class="lab-presets-list" id="lab-presets-list" role="tablist"></div>
+    </div>
+
+    <!-- Código SQL con syntax highlighting + Explicación e Inspector de Fila -->
+    <div class="lab-logic-grid">
+      <div class="lab-code-panel">
+        <div class="lab-code-head">
+          <span>Consulta SQL</span>
+          <small>Línea activa resaltada</small>
+        </div>
+        <pre class="lab-code" id="lab-code" aria-label="Código SQL paso a paso"></pre>
+      </div>
+
+      <div class="lab-explain-panel">
+        <div class="lab-explain-top">
+          <span class="lab-step-pill" id="lab-step-pill">{initialStep.pill}</span>
+          <span class="lab-op-chip" id="lab-op-chip">{initialStep.transformLabel}</span>
+        </div>
+        <p class="lab-explain-text" id="lab-explain-text">{initialStep.explain}</p>
+
+        <!-- Inspector interactivo al hacer clic en cualquier fila -->
+        <div class="lab-inspector" id="lab-inspector">
+          <div class="lab-inspector-head">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Inspector de fila (haz clic en cualquier fila abajo)</span>
+          </div>
+          <p id="lab-inspector-text">{initialStep.sourceRows[0]?.inspect || ""}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista Estándar Horizontal: Entrada -> Transformación -> Salida -->
+    <div class="lab-tables-grid" id="lab-standard-view">
+      <div class="lab-table-card">
+        <div class="lab-table-head">
+          <span id="lab-src-title">{initialPreset.sourceTitle}</span>
+          <em id="lab-src-note">{initialStep.sourceNote}</em>
+        </div>
+        <div class="lab-scroll">
+          <table class="lab-table" id="lab-src-table"></table>
+        </div>
+      </div>
+
+      <div class="lab-transform-node" aria-hidden="true">
+        <span class="lab-node-lbl">Motor SQL</span>
+        <span class="lab-arrow-desk">→</span>
+        <span class="lab-arrow-mob">↓</span>
+        <strong id="lab-transform-lbl">{initialStep.transformLabel}</strong>
+      </div>
+
+      <div class="lab-table-card lab-table-res">
+        <div class="lab-table-head">
+          <span id="lab-res-title">{initialPreset.resultTitle}</span>
+          <em id="lab-res-note">{initialStep.resultNote}</em>
+        </div>
+        <div class="lab-scroll">
+          <table class="lab-table" id="lab-res-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista Especial Lado a Lado para JOINs (Clase 4) -->
+    <div class="lab-join-view" id="lab-join-view" hidden>
+      <div class="lab-join-pair">
+        <div class="lab-table-card">
+          <div class="lab-table-head">
+            <span id="lab-join-left-title">Empleados (E)</span>
+            <em>Tabla Izquierda</em>
+          </div>
+          <div class="lab-scroll">
+            <table class="lab-table" id="lab-join-left-table"></table>
+          </div>
+        </div>
+
+        <div class="lab-join-mid">
+          <span class="lab-node-lbl">Cruce por ID</span>
+          <strong id="lab-join-op">ON E.Depto_ID = D.ID</strong>
+        </div>
+
+        <div class="lab-table-card">
+          <div class="lab-table-head">
+            <span id="lab-join-right-title">Departamentos (D)</span>
+            <em>Tabla Derecha</em>
+          </div>
+          <div class="lab-scroll">
+            <table class="lab-table" id="lab-join-right-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-table-card lab-table-res lab-join-result">
+        <div class="lab-table-head">
+          <span id="lab-join-res-title">Resultado del JOIN</span>
+          <em id="lab-join-res-note"></em>
+        </div>
+        <div class="lab-scroll">
+          <table class="lab-table" id="lab-join-res-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini-reto interactivo al final del módulo -->
+    <div class="lab-quiz" id="lab-quiz">
+      <div class="lab-quiz-head">
+        <span class="lab-quiz-kicker">Comprueba lo que aprendiste</span>
+        <span class="lab-quiz-status" id="lab-quiz-status"></span>
+      </div>
+      <p class="lab-quiz-q" id="lab-quiz-q">{initial.quiz.question}</p>
+      <div class="lab-quiz-opts" id="lab-quiz-opts"></div>
+      <p class="lab-quiz-feedback" id="lab-quiz-feedback" hidden></p>
+    </div>
+
+    <!-- Bloque elegante de conversión -->
+    <div class="lab-convert">
+      <div class="lab-convert-copy">
+        <p>
+          Esto es una muestra interactiva del curso en vivo <strong>SQL for Data Analyst</strong> (con casos reales de Retail y Banca). ¿Quieres dominar SQL + Excel + Power BI + Python en vivo?
+        </p>
+      </div>
+      <div class="lab-convert-actions">
+        <a href="/cursos/sql" class="da-btn da-btn-sm">
+          Ver temario de SQL
+        </a>
+        <a href={spec.href} class="da-btn da-btn-sm da-btn-ghost">
+          Especialización completa
+        </a>
+        <a href={waSqlLab} target="_blank" rel="noopener" class="lab-wa-link">
+          <i class="fab fa-whatsapp" aria-hidden="true"></i>
+          Consultar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tarjetita emergente automática (Lead Gate de 3 campos, sin teléfono) -->
+  <dialog id="sql-lead-gate-modal" class="sg-modal" aria-labelledby="sg-modal-title">
+    <div class="sg-wrap">
+      <div class="sg-head">
+        <div class="sg-head-meta">
+          <span class="sg-lock-badge" aria-hidden="true">
+            <i class="fas fa-lock-open"></i>
+          </span>
+          <div>
+            <span class="sg-kicker">Acceso gratuito · Chuletas SQL</span>
+            <h3 id="sg-modal-title">¿Te está sirviendo esta chuleta interactiva?</h3>
+          </div>
+        </div>
+        <button type="button" class="sg-close" id="sg-close" aria-label="Cerrar">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="sg-form" class="sg-form" novalidate>
+        <p class="sg-sub" id="sg-sub">
+          Desbloquea las siguientes clases (GROUP BY, JOINs, CASE WHEN, Subconsultas y CTEs) y el material completo <strong>gratis</strong>.
+        </p>
+
+        <div class="sg-field">
+          <label for="sg-nombre">Nombre</label>
+          <input
+            id="sg-nombre"
+            name="nombre"
+            type="text"
+            autocomplete="given-name"
+            placeholder="Tu nombre"
+            required
+          />
+        </div>
+
+        <div class="sg-field">
+          <label for="sg-correo">Correo electrónico</label>
+          <input
+            id="sg-correo"
+            name="correo"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="tunombre@correo.com"
+            required
+          />
+        </div>
+
+        <div class="sg-field">
+          <label for="sg-situacion">¿Cuál es tu situación actual?</label>
+          <div class="sg-select-wrap">
+            <select id="sg-situacion" name="situacion" required>
+              <option value="" disabled selected>Selecciona una opción...</option>
+              {SQL_LEAD_SITUATIONS.map((opt) => (
+                <option value={opt}>{opt}</option>
+              ))}
+            </select>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <p id="sg-error" class="sg-error" role="alert" hidden></p>
+
+        <button type="submit" id="sg-submit" class="da-btn sg-submit">
+          <i class="fas fa-unlock-alt" aria-hidden="true"></i>
+          <span>Desbloquear todas las chuletas</span>
+        </button>
+
+        <p class="sg-note">
+          <i class="fas fa-shield-halved" aria-hidden="true"></i>
+          No pedimos teléfono. Acceso inmediato a todas las clases y variantes.
+        </p>
+      </form>
+    </div>
+  </dialog>
+</div>
+
+<script
+  type="application/json"
+  id="sql-lab-data"
+  set:html={JSON.stringify({ modules: SQL_MODULES, leadEndpoint: LEAD_ENDPOINT_URL })}
+></script>
+
+<script>
+  import type { SqlChuletaClass, SqlCol, SqlRow, SqlStep } from "../data/sqlChuletas";
+
+  const STORAGE_KEY = "da_sql_lab_completed_v2";
+  const UNLOCK_KEY = "sql_chuletas_unlocked";
+  const USER_NAME_KEY = "sql_user_name";
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const payload = JSON.parse(document.getElementById("sql-lab-data")!.textContent!) as {
+    modules: SqlChuletaClass[];
+    leadEndpoint: string;
+  };
+  const modules = payload.modules;
+  const LEAD_ENDPOINT_URL = payload.leadEndpoint;
+
+  // Estado
+  let activeModIdx = 0;
+  let activePresetIdx = 0;
+  let activeStepIdx = 0;
+  let playTimer: number | null = null;
+  let completedIds = new Set<string>();
+  const answeredQuiz = new Map<string, number>();
+
+  let isUnlocked = false;
+  let unlockedName = "";
+  let pendingNav: { modIdx: number; presetIdx: number; stepIdx: number; scroll?: boolean } | null = null;
+
+  try {
+    isUnlocked = localStorage.getItem(UNLOCK_KEY) === "true";
+    unlockedName = localStorage.getItem(USER_NAME_KEY) || "";
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) arr.forEach((id) => completedIds.add(String(id)));
+    }
+  } catch {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedIds]));
+    } catch {}
+  }
+
+  // Referencias DOM
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-lab-card]")];
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-lab-filter]")];
+  const progressText = document.getElementById("lab-progress-text")!;
+  const progressFill = document.getElementById("lab-progress-fill") as HTMLElement;
+
+  const stageEl = document.getElementById("sql-lab-stage")!;
+  const classTagEl = document.getElementById("lab-class-tag")!;
+  const levelTagEl = document.getElementById("lab-level-tag")!;
+  const datasetTagEl = document.getElementById("lab-dataset-tag")!;
+  const titleEl = document.getElementById("lab-title")!;
+  const subtitleEl = document.getElementById("lab-subtitle")!;
+
+  const prevBtn = document.getElementById("lab-prev") as HTMLButtonElement;
+  const playBtn = document.getElementById("lab-play") as HTMLButtonElement;
+  const nextBtn = document.getElementById("lab-next") as HTMLButtonElement;
+  const resetBtn = document.getElementById("lab-reset") as HTMLButtonElement;
+
+  const stepFillEl = document.getElementById("lab-step-fill") as HTMLElement;
+  const pipelineEl = document.getElementById("lab-pipeline")!;
+  const stepCounterEl = document.getElementById("lab-step-counter")!;
+
+  const presetsBar = document.getElementById("lab-presets-bar")!;
+  const presetsList = document.getElementById("lab-presets-list")!;
+  const presetsLabel = document.getElementById("lab-presets-label")!;
+
+  const codeEl = document.getElementById("lab-code")!;
+  const stepPillEl = document.getElementById("lab-step-pill")!;
+  const opChipEl = document.getElementById("lab-op-chip")!;
+  const explainEl = document.getElementById("lab-explain-text")!;
+  const inspectorEl = document.getElementById("lab-inspector-text")!;
+
+  const stdView = document.getElementById("lab-standard-view")!;
+  const srcTitleEl = document.getElementById("lab-src-title")!;
+  const srcNoteEl = document.getElementById("lab-src-note")!;
+  const srcTableEl = document.getElementById("lab-src-table")!;
+  const transformLblEl = document.getElementById("lab-transform-lbl")!;
+  const resTitleEl = document.getElementById("lab-res-title")!;
+  const resNoteEl = document.getElementById("lab-res-note")!;
+  const resTableEl = document.getElementById("lab-res-table")!;
+
+  const joinView = document.getElementById("lab-join-view")!;
+  const joinLeftTitle = document.getElementById("lab-join-left-title")!;
+  const joinLeftTable = document.getElementById("lab-join-left-table")!;
+  const joinRightTitle = document.getElementById("lab-join-right-title")!;
+  const joinRightTable = document.getElementById("lab-join-right-table")!;
+  const joinOpEl = document.getElementById("lab-join-op")!;
+  const joinResTitle = document.getElementById("lab-join-res-title")!;
+  const joinResNote = document.getElementById("lab-join-res-note")!;
+  const joinResTable = document.getElementById("lab-join-res-table")!;
+
+  const quizStatusEl = document.getElementById("lab-quiz-status")!;
+  const quizQEl = document.getElementById("lab-quiz-q")!;
+  const quizOptsEl = document.getElementById("lab-quiz-opts")!;
+  const quizFeedbackEl = document.getElementById("lab-quiz-feedback")!;
+
+  // Referencias Lead Gate Modal + Saludo
+  const welcomeBanner = document.getElementById("lab-welcome-banner")!;
+  const welcomeText = document.getElementById("lab-welcome-text")!;
+  const gateModal = document.getElementById("sql-lead-gate-modal") as HTMLDialogElement;
+  const gateCloseBtn = document.getElementById("sg-close") as HTMLButtonElement;
+  const gateForm = document.getElementById("sg-form") as HTMLFormElement;
+  const gateNombre = document.getElementById("sg-nombre") as HTMLInputElement;
+  const gateCorreo = document.getElementById("sg-correo") as HTMLInputElement;
+  const gateSituacion = document.getElementById("sg-situacion") as HTMLSelectElement;
+  const gateError = document.getElementById("sg-error")!;
+  const gateSubmit = document.getElementById("sg-submit") as HTMLButtonElement;
+
+  function isTargetLocked(modIdx: number, presetIdx: number, stepIdx: number): boolean {
+    if (isUnlocked) return false;
+    const mod = modules[modIdx];
+    if (!mod) return false;
+    if (mod.lockedByDefault) return true;
+    const preset = mod.presets[presetIdx];
+    if (preset?.locked) return true;
+    const step = preset?.steps[stepIdx];
+    if (step?.locked) return true;
+    return false;
+  }
+
+  function syncUnlockUI() {
+    if (isUnlocked && unlockedName) {
+      const first = unlockedName.trim().split(/\s+/)[0] || unlockedName.trim();
+      welcomeText.textContent = `¡Bienvenido, ${first}! Ya tienes acceso completo a todas las chuletas.`;
+      welcomeBanner.hidden = false;
+    } else if (isUnlocked) {
+      welcomeText.textContent = "¡Listo! Ya tienes acceso completo a todas las chuletas.";
+      welcomeBanner.hidden = false;
+    } else {
+      welcomeBanner.hidden = true;
+    }
+
+    cards.forEach((card) => {
+      const lockedDefault = card.dataset.lockedDefault === "1";
+      const showLock = lockedDefault && !isUnlocked;
+      card.classList.toggle("is-locked", showLock);
+      const chip = card.querySelector<HTMLElement>("[data-card-lock]");
+      if (chip) chip.hidden = !showLock;
+      const cta = card.querySelector<HTMLElement>("[data-card-cta]");
+      if (cta) {
+        cta.innerHTML = showLock
+          ? '<i class="fas fa-lock" aria-hidden="true"></i> Desbloquear'
+          : 'Explorar <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+      }
+    });
+  }
+
+  function openLeadGate(target: { modIdx: number; presetIdx: number; stepIdx: number; scroll?: boolean }) {
+    stopPlay();
+    pendingNav = target;
+    gateError.hidden = true;
+    gateError.textContent = "";
+    gateModal.showModal();
+    setTimeout(() => gateNombre.focus(), 60);
+  }
+
+  // Syntax highlighter seguro (sin innerHTML de strings arbitrarios)
+  const SQL_KW = new Set([
+    "SELECT", "FROM", "WHERE", "AND", "OR", "NOT", "IN", "BETWEEN", "ORDER", "BY",
+    "ASC", "DESC", "LIMIT", "TOP", "GROUP", "HAVING", "CASE", "WHEN", "THEN",
+    "ELSE", "END", "AS", "INNER", "LEFT", "RIGHT", "FULL", "OUTER", "JOIN", "ON",
+    "WITH", "OVER", "PARTITION", "ROWS", "UNBOUNDED", "PRECEDING", "CURRENT", "ROW",
+    "SUM", "AVG", "COUNT", "ROUND", "ROW_NUMBER", "RANK", "DENSE_RANK", "LAG", "LEAD",
+  ]);
+
+  function renderSqlLine(parent: HTMLElement, text: string) {
+    const tokenRe = /('[^']*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+    let lastIdx = 0;
+    let match: RegExpExecArray | null;
+    while ((match = tokenRe.exec(text)) !== null) {
+      if (match.index > lastIdx) {
+        parent.append(document.createTextNode(text.slice(lastIdx, match.index)));
+      }
+      const tok = match[0];
+      const span = document.createElement("span");
+      if (tok.startsWith("'")) {
+        span.className = "tok-str";
+      } else if (/^\d/.test(tok)) {
+        span.className = "tok-num";
+      } else if (SQL_KW.has(tok.toUpperCase())) {
+        span.className = "tok-kw";
+      } else {
+        span.className = "tok-id";
+      }
+      span.textContent = tok;
+      parent.append(span);
+      lastIdx = tokenRe.lastIndex;
+    }
+    if (lastIdx < text.length) {
+      parent.append(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
+
+  function stopPlay() {
+    if (playTimer !== null) {
+      window.clearInterval(playTimer);
+      playTimer = null;
+    }
+    playBtn.setAttribute("aria-pressed", "false");
+    playBtn.classList.remove("is-playing");
+    const ico = playBtn.querySelector("i");
+    const txt = playBtn.querySelector("span");
+    if (ico) ico.className = "fas fa-play";
+    if (txt) txt.textContent = "Play";
+  }
+
+  function startPlay() {
+    stopPlay();
+    const preset = modules[activeModIdx].presets[activePresetIdx];
+    if (activeStepIdx >= preset.steps.length - 1) {
+      activeStepIdx = 0;
+      renderStage();
+    }
+    playBtn.setAttribute("aria-pressed", "true");
+    playBtn.classList.add("is-playing");
+    const ico = playBtn.querySelector("i");
+    const txt = playBtn.querySelector("span");
+    if (ico) ico.className = "fas fa-pause";
+    if (txt) txt.textContent = "Pausa";
+
+    playTimer = window.setInterval(() => {
+      const stepsLen = modules[activeModIdx].presets[activePresetIdx].steps.length;
+      if (activeStepIdx < stepsLen - 1) {
+        const nextIdx = activeStepIdx + 1;
+        if (isTargetLocked(activeModIdx, activePresetIdx, nextIdx)) {
+          openLeadGate({ modIdx: activeModIdx, presetIdx: activePresetIdx, stepIdx: nextIdx });
+          return;
+        }
+        activeStepIdx = nextIdx;
+        renderStage();
+      } else {
+        stopPlay();
+      }
+    }, 1800);
+  }
+
+  function syncProgressUI() {
+    const count = completedIds.size;
+    progressText.textContent = `${count} / ${modules.length} completados`;
+    progressFill.style.width = `${(count / modules.length) * 100}%`;
+    cards.forEach((card) => {
+      const id = card.dataset.labCard!;
+      const done = completedIds.has(id);
+      card.classList.toggle("is-done", done);
+      const dot = card.querySelector<HTMLElement>(".lab-done-dot");
+      if (dot) dot.hidden = !done;
+    });
+  }
+
+  function clearSelectedRows() {
+    stageEl.querySelectorAll("tbody tr.is-selected").forEach((tr) => tr.classList.remove("is-selected"));
+  }
+
+  function renderDataTable(
+    table: Element,
+    cols: SqlCol[],
+    rows: SqlRow[],
+    showStateCol: boolean,
+  ) {
+    table.innerHTML = "";
+    const thead = document.createElement("thead");
+    const trH = document.createElement("tr");
+    cols.forEach((c) => {
+      const th = document.createElement("th");
+      th.textContent = c.name;
+      if (c.state) th.className = `col-${c.state}`;
+      trH.append(th);
+    });
+    if (showStateCol) {
+      const thS = document.createElement("th");
+      thS.textContent = "Eval";
+      thS.className = "col-state";
+      trH.append(thS);
+    }
+    thead.append(trH);
+
+    const tbody = document.createElement("tbody");
+    rows.forEach((r, idx) => {
+      const tr = document.createElement("tr");
+      if (r.state) tr.className = `st-${r.state}`;
+      tr.tabIndex = 0;
+      tr.setAttribute("role", "button");
+      tr.title = "Haz clic para inspeccionar esta fila";
+
+      r.cells.forEach((cell, cIdx) => {
+        const td = document.createElement("td");
+        if (cell === "NULL") {
+          const nullChip = document.createElement("span");
+          nullChip.className = "sql-null";
+          nullChip.textContent = "NULL";
+          td.append(nullChip);
+        } else {
+          td.textContent = cell;
+        }
+        const colState = cols[cIdx]?.state;
+        if (colState) td.className = `col-${colState}`;
+        tr.append(td);
+      });
+
+      if (showStateCol) {
+        const tdB = document.createElement("td");
+        tdB.className = "td-badge";
+        const span = document.createElement("span");
+        span.className = `row-state rs-${r.state || "ok"}`;
+        span.textContent = r.badge || "";
+        tdB.append(span);
+        tr.append(tdB);
+      }
+
+      const inspectRow = () => {
+        clearSelectedRows();
+        tr.classList.add("is-selected");
+        inspectorEl.textContent = r.inspect;
+      };
+      tr.addEventListener("click", inspectRow);
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          inspectRow();
+        }
+      });
+
+      if (idx === 0 && !stageEl.querySelector("tbody tr.is-selected")) {
+        // Dejar la primera fila como texto por defecto del inspector
+      }
+
+      tbody.append(tr);
+    });
+
+    table.append(thead, tbody);
+  }
+
+  function renderQuiz(mod: SqlChuletaClass) {
+    quizQEl.textContent = mod.quiz.question;
+    quizOptsEl.innerHTML = "";
+    const chosen = answeredQuiz.get(mod.id);
+    const isDone = completedIds.has(mod.id);
+
+    quizStatusEl.textContent = isDone ? "✓ Completado" : "1 pregunta rápida";
+    quizStatusEl.className = isDone ? "lab-quiz-status is-done" : "lab-quiz-status";
+
+    mod.quiz.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lab-quiz-opt";
+      btn.textContent = opt;
+
+      if (chosen !== undefined) {
+        if (idx === mod.quiz.correctIdx && chosen === idx) {
+          btn.classList.add("is-correct");
+        } else if (chosen === idx && idx !== mod.quiz.correctIdx) {
+          btn.classList.add("is-wrong");
+        }
+      }
+
+      btn.addEventListener("click", () => {
+        answeredQuiz.set(mod.id, idx);
+        if (idx === mod.quiz.correctIdx) {
+          completedIds.add(mod.id);
+          saveProgress();
+          syncProgressUI();
+        }
+        renderQuiz(mod);
+      });
+
+      quizOptsEl.append(btn);
+    });
+
+    if (chosen !== undefined) {
+      const ok = chosen === mod.quiz.correctIdx;
+      quizFeedbackEl.hidden = false;
+      quizFeedbackEl.className = `lab-quiz-feedback ${ok ? "is-ok" : "is-err"}`;
+      quizFeedbackEl.textContent = ok ? mod.quiz.feedbackOk : mod.quiz.feedbackErr;
+    } else {
+      quizFeedbackEl.hidden = true;
+      quizFeedbackEl.textContent = "";
+    }
+  }
+
+  function renderStage() {
+    const mod = modules[activeModIdx];
+    const preset = mod.presets[activePresetIdx] || mod.presets[0];
+    const step: SqlStep = preset.steps[activeStepIdx] || preset.steps[0];
+    const total = preset.steps.length;
+
+    // Meta y textos
+    classTagEl.textContent = mod.classTag;
+    levelTagEl.textContent = mod.levelLabel;
+    levelTagEl.className = `lab-meta-lvl lvl-${mod.level}`;
+    datasetTagEl.textContent = mod.datasetTag;
+    titleEl.textContent = mod.title;
+    subtitleEl.textContent = mod.conceptSubtitle;
+
+    stepCounterEl.textContent = `Paso ${activeStepIdx + 1} de ${total}`;
+    stepFillEl.style.width = `${((activeStepIdx + 1) / total) * 100}%`;
+
+    // Presets en vivo
+    if (mod.presets.length > 1) {
+      presetsBar.hidden = false;
+      presetsLabel.textContent =
+        mod.id === "clase-04-joins" ? "Tipo de JOIN en vivo:" : "Prueba esta variante:";
+      presetsList.innerHTML = "";
+      mod.presets.forEach((p, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const pLocked = Boolean(p.locked) && !isUnlocked;
+        b.innerHTML = pLocked
+          ? `<i class="fas fa-lock" aria-hidden="true"></i> ${p.label}`
+          : p.label;
+        b.className = idx === activePresetIdx ? "on" : pLocked ? "is-locked" : "";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", idx === activePresetIdx ? "true" : "false");
+        b.addEventListener("click", () => {
+          stopPlay();
+          if (isTargetLocked(activeModIdx, idx, 0)) {
+            openLeadGate({ modIdx: activeModIdx, presetIdx: idx, stepIdx: 0 });
+            return;
+          }
+          activePresetIdx = idx;
+          activeStepIdx = 0;
+          renderStage();
+        });
+        presetsList.append(b);
+      });
+    } else {
+      presetsBar.hidden = true;
+      presetsList.innerHTML = "";
+    }
+
+    // Pipeline horizontal clickeable
+    pipelineEl.innerHTML = "";
+    preset.pipeline.forEach((label, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement("span");
+        sep.className = "lab-pipe-sep";
+        sep.textContent = "→";
+        sep.setAttribute("aria-hidden", "true");
+        pipelineEl.append(sep);
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      const targetStepIdx = Math.min(idx, preset.steps.length - 1);
+      const stepLocked = isTargetLocked(activeModIdx, activePresetIdx, targetStepIdx);
+      b.innerHTML = stepLocked
+        ? `<i class="fas fa-lock" aria-hidden="true"></i> ${idx + 1}. ${label}`
+        : `${idx + 1}. ${label}`;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", idx === step.pipelineIdx ? "true" : "false");
+      b.className =
+        idx === step.pipelineIdx
+          ? "on"
+          : stepLocked
+            ? "is-locked"
+            : idx < step.pipelineIdx
+              ? "done"
+              : "";
+      b.addEventListener("click", () => {
+        stopPlay();
+        if (isTargetLocked(activeModIdx, activePresetIdx, targetStepIdx)) {
+          openLeadGate({ modIdx: activeModIdx, presetIdx: activePresetIdx, stepIdx: targetStepIdx });
+          return;
+        }
+        activeStepIdx = targetStepIdx;
+        renderStage();
+      });
+      pipelineEl.append(b);
+    });
+
+    // Código SQL con syntax highlighting
+    codeEl.innerHTML = "";
+    preset.codeLines.forEach((line, idx) => {
+      const div = document.createElement("div");
+      if (step.activeLines.includes(idx)) div.className = "hl";
+      const ln = document.createElement("span");
+      ln.className = "ln";
+      ln.textContent = String(idx + 1);
+      div.append(ln);
+      const codeSpan = document.createElement("span");
+      codeSpan.className = "lc";
+      renderSqlLine(codeSpan, line);
+      div.append(codeSpan);
+      codeEl.append(div);
+    });
+
+    stepPillEl.textContent = step.pill;
+    opChipEl.textContent = step.transformLabel;
+    explainEl.textContent = step.explain;
+
+    // Tablas: JOIN dual view vs vista estándar horizontal
+    if (step.joinView) {
+      stdView.hidden = true;
+      joinView.hidden = false;
+
+      joinLeftTitle.textContent = step.joinView.leftTitle;
+      renderDataTable(
+        joinLeftTable,
+        step.joinView.leftCols,
+        step.joinView.leftRows,
+        step.joinView.leftRows.some((r) => Boolean(r.badge)),
+      );
+
+      joinRightTitle.textContent = step.joinView.rightTitle;
+      renderDataTable(
+        joinRightTable,
+        step.joinView.rightCols,
+        step.joinView.rightRows,
+        step.joinView.rightRows.some((r) => Boolean(r.badge)),
+      );
+
+      joinOpEl.textContent = preset.label;
+      joinResTitle.textContent = preset.resultTitle;
+      joinResNote.textContent = step.resultNote;
+      renderDataTable(joinResTable, step.resultCols, step.resultRows, false);
+
+      inspectorEl.textContent =
+        step.joinView.leftRows[4]?.inspect ||
+        step.resultRows[0]?.inspect ||
+        "Haz clic en cualquier fila para ver su evaluación.";
+    } else {
+      joinView.hidden = true;
+      stdView.hidden = false;
+
+      srcTitleEl.textContent = preset.sourceTitle;
+      srcNoteEl.textContent = step.sourceNote;
+      renderDataTable(
+        srcTableEl,
+        step.sourceCols,
+        step.sourceRows,
+        step.sourceRows.some((r) => Boolean(r.badge)),
+      );
+
+      transformLblEl.textContent = step.transformLabel;
+
+      resTitleEl.textContent = preset.resultTitle;
+      resNoteEl.textContent = step.resultNote;
+      renderDataTable(resTableEl, step.resultCols, step.resultRows, false);
+
+      inspectorEl.textContent =
+        step.sourceRows[0]?.inspect ||
+        step.resultRows[0]?.inspect ||
+        "Haz clic en cualquier fila para ver su evaluación.";
+    }
+
+    // Estado de botones
+    prevBtn.disabled = activeStepIdx === 0;
+    resetBtn.disabled = activeStepIdx === 0;
+    const nextLbl = nextBtn.querySelector("span");
+    const nextIco = nextBtn.querySelector("i");
+    const nextLocked = activeStepIdx < total - 1 && isTargetLocked(activeModIdx, activePresetIdx, activeStepIdx + 1);
+    if (activeStepIdx === total - 1) {
+      if (nextLbl) nextLbl.textContent = "Reiniciar";
+      if (nextIco) nextIco.className = "fas fa-rotate-left";
+    } else if (nextLocked) {
+      if (nextLbl) nextLbl.textContent = "Desbloquear";
+      if (nextIco) nextIco.className = "fas fa-lock";
+    } else {
+      if (nextLbl) nextLbl.textContent = "Siguiente";
+      if (nextIco) nextIco.className = "fas fa-chevron-right";
+    }
+
+    // Marcar tarjeta activa
+    cards.forEach((card) => {
+      const isMatch = card.dataset.labCard === mod.id;
+      card.classList.toggle("is-active", isMatch);
+      card.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+
+    renderQuiz(mod);
+  }
+
+  function selectModule(modId: string, scroll = true) {
+    const idx = modules.findIndex((m) => m.id === modId);
+    if (idx === -1) return;
+    stopPlay();
+    if (isTargetLocked(idx, 0, 0)) {
+      openLeadGate({ modIdx: idx, presetIdx: 0, stepIdx: 0, scroll });
+      return;
+    }
+    activeModIdx = idx;
+    activePresetIdx = 0;
+    activeStepIdx = 0;
+    renderStage();
+    if (scroll) {
+      stageEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  // Eventos de tarjetas
+  cards.forEach((card) => {
+    const open = () => selectModule(card.dataset.labCard!, true);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+
+  // Filtros de nivel
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => b.classList.toggle("on", b === btn));
+      const lvl = btn.dataset.labFilter!;
+      cards.forEach((card) => {
+        card.hidden = !(lvl === "all" || card.dataset.labLevel === lvl);
+      });
+    });
+  });
+
+  // Controles de reproducción
+  prevBtn.addEventListener("click", () => {
+    stopPlay();
+    if (activeStepIdx > 0) {
+      activeStepIdx--;
+      renderStage();
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    stopPlay();
+    const max = modules[activeModIdx].presets[activePresetIdx].steps.length - 1;
+    const targetIdx = activeStepIdx < max ? activeStepIdx + 1 : 0;
+    if (isTargetLocked(activeModIdx, activePresetIdx, targetIdx)) {
+      openLeadGate({ modIdx: activeModIdx, presetIdx: activePresetIdx, stepIdx: targetIdx });
+      return;
+    }
+    activeStepIdx = targetIdx;
+    renderStage();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    stopPlay();
+    activeStepIdx = 0;
+    renderStage();
+  });
+
+  playBtn.addEventListener("click", () => {
+    if (playTimer !== null) stopPlay();
+    else startPlay();
+  });
+
+  // Eventos del Lead Gate Modal
+  gateCloseBtn?.addEventListener("click", () => gateModal.close());
+  gateModal?.addEventListener("click", (e) => {
+    if (e.target === gateModal) gateModal.close();
+  });
+
+  gateForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    gateError.hidden = true;
+    gateError.textContent = "";
+
+    const nombre = gateNombre.value.trim();
+    const correo = gateCorreo.value.trim();
+    const situacion = gateSituacion.value.trim();
+
+    if (nombre.length < 2) {
+      gateError.textContent = "Por favor ingresa tu nombre.";
+      gateError.hidden = false;
+      gateNombre.focus();
+      return;
+    }
+    if (!EMAIL_RE.test(correo)) {
+      gateError.textContent = "Ingresa un correo electrónico válido (ej. nombre@gmail.com).";
+      gateError.hidden = false;
+      gateCorreo.focus();
+      return;
+    }
+    if (!situacion) {
+      gateError.textContent = "Selecciona tu situación actual para continuar.";
+      gateError.hidden = false;
+      gateSituacion.focus();
+      return;
+    }
+
+    const btnSpan = gateSubmit.querySelector("span");
+    gateSubmit.disabled = true;
+    if (btnSpan) btnSpan.textContent = "Desbloqueando...";
+
+    const now = new Date().toLocaleString("es-PE", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+
+    const record = {
+      nombre,
+      correo,
+      situacion,
+      recurso: "Chuletas Interactivas SQL (Lead Gate)",
+      origen: "/recursos#laboratorio-sql",
+      fechaHora: now,
+    };
+
+    let sent = false;
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(record),
+      });
+      if (res.ok) sent = true;
+    } catch {}
+
+    if (!sent && LEAD_ENDPOINT_URL) {
+      try {
+        const legacyPayload = {
+          nombre,
+          telefono: "",
+          correo,
+          curso: "Chuletas Interactivas SQL",
+          preferencia: "Lead Gate SQL",
+          horario: "",
+          nivel: situacion,
+          estado: "Nuevo",
+          notas: "Desbloqueo Chuletas SQL en /recursos",
+          fechaHora: now,
+        };
+        const params = new URLSearchParams(legacyPayload);
+        await fetch(`${LEAD_ENDPOINT_URL}?${params.toString()}`, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(legacyPayload),
+        });
+      } catch {}
+    }
+
+    try {
+      localStorage.setItem(UNLOCK_KEY, "true");
+      localStorage.setItem(USER_NAME_KEY, nombre);
+    } catch {}
+
+    isUnlocked = true;
+    unlockedName = nombre;
+    gateSubmit.disabled = false;
+    if (btnSpan) btnSpan.textContent = "Desbloquear todas las chuletas";
+
+    gateModal.close();
+    syncUnlockUI();
+
+    if (pendingNav) {
+      activeModIdx = pendingNav.modIdx;
+      activePresetIdx = pendingNav.presetIdx;
+      activeStepIdx = pendingNav.stepIdx;
+      const shouldScroll = pendingNav.scroll;
+      pendingNav = null;
+      renderStage();
+      if (shouldScroll) {
+        stageEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } else {
+      renderStage();
+    }
+  });
+
+  syncUnlockUI();
+  syncProgressUI();
+  renderStage();
+</script>
+
+<style>
+  .sql-lab {
+    margin-top: 26px;
+  }
+
+  /* Toolbar superior: filtros de nivel + barra de progreso */
+  .lab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .lab-filters {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .lab-progress {
+    min-width: 220px;
+    flex: 0 1 280px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #DCE5EE;
+  }
+  .lab-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .lab-progress-meta strong {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--navy);
+  }
+  .lab-progress-track {
+    margin-top: 7px;
+    height: 5px;
+    border-radius: 999px;
+    background: #E8F0F7;
+    overflow: hidden;
+  }
+  .lab-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent-color);
+    transition: width 0.3s var(--ease);
+  }
+
+  /* Saludo dinámico tras desbloquear */
+  .lab-welcome {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #065F46;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .lab-welcome[hidden] {
+    display: none;
+  }
+  .lab-welcome-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #10B981;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .lab-welcome p {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Galería 3 clases (3 columnas en escritorio, 1 en móvil) */
+  .lab-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .lab-card.is-locked {
+    border-style: dashed;
+    border-color: #CBD5E1;
+  }
+  .lab-lock-chip {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FEF3C7;
+    color: #B45309;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+  }
+  .lab-lock-chip[hidden] {
+    display: none;
+  }
+
+  /* Tarjetita emergente Lead Gate (modal con backdrop blur) */
+  .sg-modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    width: min(460px, calc(100% - 24px));
+    max-height: calc(100dvh - 32px);
+    background: #ffffff;
+    color: var(--text-main);
+    box-shadow: 0 36px 80px -24px rgba(6, 14, 42, 0.55);
+    overflow: hidden;
+  }
+  .sg-modal::backdrop {
+    background: rgba(6, 14, 42, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .sg-wrap {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+  }
+  .sg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--navy);
+    color: #fff;
+  }
+  .sg-head-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sg-lock-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(93, 216, 232, 0.16);
+    border: 1px solid rgba(93, 216, 232, 0.35);
+    color: #5DD8E8;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .sg-kicker {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5DD8E8;
+  }
+  .sg-head h3 {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1.25;
+    color: #fff;
+  }
+  .sg-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .sg-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .sg-form {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sg-sub {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .sg-sub strong {
+    color: var(--text-main);
+  }
+  .sg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sg-field label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .sg-field input,
+  .sg-field select {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border-color);
+    background: #fff;
+    color: var(--text-main);
+    font: 500 14px "Inter", system-ui, sans-serif;
+  }
+  .sg-field input:focus,
+  .sg-field select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(0, 163, 200, 0.15);
+  }
+  .sg-select-wrap {
+    position: relative;
+  }
+  .sg-select-wrap select {
+    appearance: none;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  .sg-select-wrap i {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .sg-error {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .sg-submit {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    height: 46px;
+    font-size: 14.5px;
+  }
+  .sg-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .sg-note {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .sg-note i {
+    color: var(--accent-color);
+  }
+  .lab-presets-list :global(button.is-locked),
+  .lab-pipeline :global(button.is-locked) {
+    border-style: dashed;
+    color: #92400E;
+    background: #FFFBEB;
+    border-color: #FDE68A;
+  }
+  .lab-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px 16px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1px solid #DCE5EE;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .lab-card:hover {
+    border-color: #94A3B8;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -18px rgba(6, 14, 42, 0.22);
+  }
+  .lab-card.is-active {
+    border-color: var(--navy);
+    background: #F5FAFE;
+    box-shadow: inset 0 2.5px 0 0 var(--accent-color);
+  }
+  .lab-card[hidden] {
+    display: none;
+  }
+
+  .lab-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .lab-class-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: 0.03em;
+  }
+  .lab-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lab-lvl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .lvl-basico {
+    background: #ECFDF5;
+    color: #047857;
+  }
+  .lvl-intermedio {
+    background: #EFF6FF;
+    color: #1D4ED8;
+  }
+  .lvl-avanzado {
+    background: #F5F3FF;
+    color: #6D28D9;
+  }
+
+  .lab-done-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #10B981;
+    color: #ffffff;
+    font-size: 9.5px;
+    display: grid;
+    place-items: center;
+  }
+  .lab-done-dot[hidden] {
+    display: none;
+  }
+
+  .lab-card h3 {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.25;
+    color: var(--navy);
+  }
+  .lab-card p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .lab-card-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .lab-dataset {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #64748B;
+  }
+  .lab-open-lbl {
+    font-weight: 700;
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .lab-card.is-active .lab-open-lbl {
+    color: var(--accent-color);
+  }
+
+  /* Escenario Interactivo */
+  .lab-stage {
+    margin-top: 24px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #DCE5EE;
+    box-shadow: 0 14px 36px -26px rgba(6, 14, 42, 0.28);
+    overflow: hidden;
+  }
+
+  .lab-stage-top {
+    padding: 20px 24px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .lab-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .lab-meta-class {
+    font-weight: 700;
+    color: var(--primary-color);
+    text-transform: uppercase;
+  }
+  .lab-meta-lvl {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .lab-meta-ds {
+    color: #64748B;
+  }
+  .lab-dot {
+    opacity: 0.4;
+  }
+  .lab-stage-id h3 {
+    margin: 7px 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    letter-spacing: -0.02em;
+    color: var(--navy);
+  }
+  .lab-stage-id p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 600px;
+  }
+
+  /* Controles */
+  .lab-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .lab-btn {
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid #DCE5EE;
+    background: #ffffff;
+    color: var(--text-main);
+    font: 600 12.5px "Inter", system-ui, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s, opacity 0.2s;
+  }
+  .lab-btn:hover:not(:disabled) {
+    border-color: var(--navy);
+    background: #F8FAFC;
+  }
+  .lab-btn:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+  .lab-btn-play.is-playing {
+    background: #E8F7FB;
+    border-color: var(--accent-color);
+    color: var(--navy);
+  }
+  .lab-btn-primary {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+  .lab-btn-primary:hover:not(:disabled) {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+  }
+  .lab-btn-icon {
+    width: 38px;
+    padding: 0;
+    color: var(--text-muted);
+  }
+
+  .lab-step-track {
+    height: 2px;
+    background: #EDF2F7;
+    width: 100%;
+  }
+  .lab-step-fill {
+    height: 100%;
+    background: var(--accent-color);
+    transition: width 0.25s var(--ease);
+  }
+
+  /* Pipeline */
+  .lab-pipeline-bar {
+    padding: 10px 24px;
+    border-bottom: 1px solid #EDF2F7;
+    background: #FAFCFE;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lab-pipeline-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .lab-pipeline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: max-content;
+  }
+  .lab-pipeline :global(button) {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748B;
+    font: 600 11.5px var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .lab-pipeline :global(button:hover) {
+    color: var(--navy);
+    background: #EFF4F9;
+  }
+  .lab-pipeline :global(button.done) {
+    color: var(--primary-color);
+  }
+  .lab-pipeline :global(button.on) {
+    background: #E8F7FB;
+    border-color: #BAE6F2;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .lab-pipeline :global(.lab-pipe-sep) {
+    color: #CBD5E1;
+    font-size: 11px;
+    user-select: none;
+  }
+  .lab-step-counter {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Presets / Switches en vivo */
+  .lab-presets-bar {
+    padding: 10px 24px;
+    border-bottom: 1px solid #EDF2F7;
+    background: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab-presets-bar[hidden] {
+    display: none;
+  }
+  .lab-presets-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .lab-presets-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .lab-presets-list :global(button) {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #DCE5EE;
+    background: #FAFCFE;
+    color: var(--text-main);
+    font: 600 12px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .lab-presets-list :global(button:hover) {
+    border-color: var(--navy);
+  }
+  .lab-presets-list :global(button.on) {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+
+  /* Código SQL + Explicación + Inspector */
+  .lab-logic-grid {
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 16px;
+    border-bottom: 1px solid #EDF2F7;
+  }
+  .lab-code-panel {
+    border-radius: 11px;
+    border: 1px solid #E5ECF3;
+    background: #F8FAFC;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .lab-code-head {
+    padding: 7px 14px;
+    background: #F1F5F9;
+    border-bottom: 1px solid #E5ECF3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .lab-code-head small {
+    font-weight: 500;
+    color: #64748B;
+  }
+  .lab-code {
+    margin: 0;
+    padding: 10px 0;
+    font: 12.5px/1.68 var(--font-mono);
+    color: #334155;
+    overflow-x: auto;
+  }
+  .lab-code :global(div) {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 1px 14px;
+    border-left: 3px solid transparent;
+    white-space: pre;
+    transition: background 0.2s;
+  }
+  .lab-code :global(div.hl) {
+    background: #E8F7FB;
+    border-left-color: var(--accent-color);
+  }
+  .lab-code :global(.ln) {
+    width: 16px;
+    text-align: right;
+    color: #94A3B8;
+    font-size: 11px;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .lab-code :global(.tok-kw) {
+    color: #0369A1;
+    font-weight: 700;
+  }
+  .lab-code :global(.tok-str) {
+    color: #047857;
+  }
+  .lab-code :global(.tok-num) {
+    color: #B45309;
+  }
+  .lab-code :global(.tok-id) {
+    color: #1E293B;
+  }
+
+  .lab-explain-panel {
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1px solid #E5ECF3;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lab-explain-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lab-step-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--primary-color);
+  }
+  .lab-op-chip {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .lab-explain-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #1E293B;
+  }
+
+  .lab-inspector {
+    margin-top: auto;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+  }
+  .lab-inspector-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 4px;
+  }
+  .lab-inspector p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #334155;
+  }
+
+  /* Vista de Tablas Estándar */
+  .lab-tables-grid {
+    padding: 18px 24px 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .lab-tables-grid[hidden],
+  .lab-join-view[hidden] {
+    display: none;
+  }
+
+  .lab-table-card {
+    border-radius: 11px;
+    border: 1px solid #E5ECF3;
+    background: #ffffff;
+    overflow: hidden;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .lab-table-res {
+    border-color: #BAE6F2;
+  }
+  .lab-table-head {
+    padding: 9px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #FAFCFE;
+    border-bottom: 1px solid #EDF2F7;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .lab-table-res .lab-table-head {
+    background: #F4FBFE;
+    border-bottom-color: #DCEFF6;
+  }
+  .lab-table-head em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748B;
+  }
+
+  .lab-transform-node,
+  .lab-join-mid {
+    padding: 12px 10px;
+    border-radius: 10px;
+    border: 1px dashed #CBD5E1;
+    background: #FAFCFE;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .lab-node-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+  }
+  .lab-arrow-desk {
+    color: var(--accent-color);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .lab-arrow-mob {
+    display: none;
+    color: var(--accent-color);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .lab-transform-node strong,
+  .lab-join-mid strong {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--navy);
+  }
+
+  /* Vista JOIN lado a lado */
+  .lab-join-view {
+    padding: 18px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lab-join-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .lab-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lab-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .lab-table :global(th) {
+    text-align: left;
+    padding: 8px 11px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    border-bottom: 1px solid #EDF2F7;
+    white-space: nowrap;
+  }
+  .lab-table :global(th.col-dim),
+  .lab-table :global(td.col-dim) {
+    opacity: 0.45;
+  }
+  .lab-table :global(th.col-new) {
+    color: var(--primary-color);
+  }
+  .lab-table :global(tbody tr) {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .lab-table :global(tbody tr:hover td) {
+    background: #F8FAFC;
+  }
+  .lab-table :global(tbody tr.is-selected td) {
+    box-shadow: inset 0 1px 0 #00A3C8, inset 0 -1px 0 #00A3C8;
+  }
+  .lab-table :global(td) {
+    padding: 8px 11px;
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+  .lab-table :global(tbody tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  .lab-table :global(tr.st-match td) {
+    background: #F0F9FF;
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .lab-table :global(tr.st-enter td) {
+    background: #ECFDF5;
+    color: #065F46;
+    font-weight: 600;
+  }
+  .lab-table :global(tr.st-out td) {
+    background: #FFF7F7;
+    color: #94A3B8;
+    text-decoration: line-through;
+  }
+  .lab-table :global(tr.st-dim td) {
+    opacity: 0.42;
+  }
+  .lab-table :global(.td-badge) {
+    text-decoration: none !important;
+  }
+  .lab-table :global(.row-state) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+  }
+  .lab-table :global(.rs-enter) {
+    color: #047857;
+  }
+  .lab-table :global(.rs-match) {
+    color: #0369A1;
+  }
+  .lab-table :global(.rs-out) {
+    color: #B91C1C;
+  }
+  .lab-table :global(.sql-null) {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: #FEF3C7;
+    color: #92400E;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  /* Mini-Reto */
+  .lab-quiz {
+    padding: 18px 24px;
+    border-top: 1px solid #EDF2F7;
+    background: #FAFCFE;
+  }
+  .lab-quiz-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lab-quiz-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary-color);
+  }
+  .lab-quiz-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748B;
+  }
+  .lab-quiz-status.is-done {
+    color: #047857;
+    font-weight: 700;
+  }
+  .lab-quiz-q {
+    margin: 7px 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .lab-quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lab-quiz-opts :global(.lab-quiz-opt) {
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid #DCE5EE;
+    background: #ffffff;
+    color: var(--text-main);
+    text-align: left;
+    font: 500 12.5px/1.42 "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+  }
+  .lab-quiz-opts :global(.lab-quiz-opt:hover) {
+    border-color: var(--navy);
+  }
+  .lab-quiz-opts :global(.lab-quiz-opt.is-correct) {
+    border-color: #10B981;
+    background: #ECFDF5;
+    color: #065F46;
+    font-weight: 600;
+  }
+  .lab-quiz-opts :global(.lab-quiz-opt.is-wrong) {
+    border-color: #EF4444;
+    background: #FEF2F2;
+    color: #991B1B;
+  }
+  .lab-quiz-feedback {
+    margin: 10px 0 0;
+    padding: 10px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .lab-quiz-feedback[hidden] {
+    display: none;
+  }
+  .lab-quiz-feedback.is-ok {
+    background: #ECFDF5;
+    color: #065F46;
+  }
+  .lab-quiz-feedback.is-err {
+    background: #FEF2F2;
+    color: #991B1B;
+  }
+
+  /* Bloque de conversión elegante y no invasivo */
+  .lab-convert {
+    padding: 18px 24px;
+    border-top: 1px solid #DCE5EE;
+    background: linear-gradient(120deg, #F6FAFE 0%, #FFFFFF 100%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .lab-convert-copy {
+    flex: 1 1 340px;
+  }
+  .lab-convert-copy p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-main);
+  }
+  .lab-convert-copy strong {
+    color: var(--navy);
+  }
+  .lab-convert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab-wa-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #15803D;
+    padding: 6px 8px;
+  }
+  .lab-wa-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Responsive Tablet y Mobile (390px) */
+  @media (max-width: 1040px) {
+    .lab-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lab-logic-grid {
+      grid-template-columns: 1fr;
+    }
+    .lab-tables-grid,
+    .lab-join-pair {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .lab-transform-node,
+    .lab-join-mid {
+      flex-direction: row;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+    }
+    .lab-arrow-desk {
+      display: none;
+    }
+    .lab-arrow-mob {
+      display: inline;
+    }
+    .lab-quiz-opts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+    .lab-progress {
+      width: 100%;
+      flex: 1 1 100%;
+    }
+    .lab-stage-top,
+    .lab-pipeline-bar,
+    .lab-presets-bar,
+    .lab-logic-grid,
+    .lab-tables-grid,
+    .lab-join-view,
+    .lab-quiz,
+    .lab-convert {
+      padding-inline: 14px;
+    }
+    .lab-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 6px;
+    }
+    .lab-btn {
+      padding: 0 8px;
+      font-size: 12px;
+      min-height: 40px;
+    }
+    .lab-btn-icon {
+      width: 38px;
+    }
+    .lab-convert-actions .da-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
