@@ -9,9 +9,9 @@ export const WA = wa();
 // ponytail: fecha de cierre de preventa fija; actualizar a mano en cada edición
 export const PREVENTA_FIN = "2026-11-11T23:59:00-05:00";
 // Inicio de la Especialización: la cuenta regresiva de /ruta-analista apunta aquí
-export const INICIO_ESPECIALIZACION = "2026-12-11T20:00:00-05:00";
+export const INICIO_ESPECIALIZACION = "2027-01-18T20:00:00-05:00";
 
-export const PRICE = { course: 199, courseRegular: 299, spec: 897, specRegular: 1499, deposit: 50 };
+export const PRICE = { course: 199, courseRegular: 299, spec: 797, specRegular: 1499, deposit: 50 };
 
 export const BROCHURE_SPEC = "https://drive.google.com/file/d/1tCAB9UkQQWHES419bxn8kHX-0hXLAbbR/view?usp=sharing";
 

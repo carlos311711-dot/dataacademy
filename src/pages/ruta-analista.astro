@@ -35,7 +35,7 @@ const steps = [
 
       <div class="offer rv" style="--d:.14s">
         <div class="offer-top">
-          <div class="offer-row"><span>Inicio · 11 de diciembre</span><span class="tag-live">Cuenta regresiva</span></div>
+          <div class="offer-row"><span>Inicio · 18 de enero</span><span class="tag-live">🎄 Precio navideño</span></div>
           <div class="cd" data-deadline={INICIO_ESPECIALIZACION}>
             <div><b data-u="d">--</b><span>días</span></div><div><b data-u="h">--</b><span>hrs</span></div><div><b data-u="m">--</b><span>min</span></div><div><b data-u="s">--</b><span>seg</span></div>
           </div>
@@ -46,7 +46,7 @@ const steps = [
           <div class="big">S/ {PRICE.spec} <s>S/ {PRICE.specRegular}</s></div>
           <p>Preventa · ahorras S/ {save} frente al precio regular de los {specCourses.length} cursos.</p>
           <a href={wa(`Hola, quiero separar mi cupo en la ${spec.name}`)} target="_blank" rel="noopener" class="da-btn wide">Separar mi cupo →</a>
-          <span class="limited"><span class="live-dot"></span>Cupos limitados</span>
+          <span class="limited"><span class="live-dot"></span>Quedan 67 vacantes</span>
         </div>
       </div>
       <div class="hero-video rv"><YouTube id="NNJjE3TkRjs" title="Especialización Data Analyst" /></div>
@@ -340,10 +340,11 @@ const steps = [
   .trust span:first-child { color: var(--text-main); font-weight: 700; }
 
   .offer { max-width: 420px; justify-self: end; width: 100%; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--border-color); box-shadow: 0 40px 80px -40px rgba(6, 14, 42, .45); }
-  .offer-top { padding: 20px 22px; color: #fff; background: radial-gradient(300px 200px at 100% 0%, rgba(30, 82, 192, .7), transparent 60%), var(--navy); }
+  /* ponytail: toque navideño, borrar en enero */
+  .offer-top { padding: 20px 22px; color: #fff; background: radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.5px) 0 0 / 26px 26px, radial-gradient(circle, rgba(255,255,255,.2) 1px, transparent 1.5px) 13px 13px / 26px 26px, radial-gradient(300px 200px at 100% 0%, rgba(30, 82, 192, .7), transparent 60%), var(--navy); }
   .offer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
   .offer-body .offer-row { color: var(--text-muted); }
-  .tag-live { padding: 2px 8px; border-radius: 999px; background: rgba(93, 216, 232, .15); color: #5DD8E8; }
+  .tag-live { padding: 2px 8px; border-radius: 999px; background: rgba(220, 38, 38, .2); color: #FCA5A5; }
   .cd { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .cd div { padding: 10px 0; border-radius: 10px; text-align: center; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
   .cd b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
