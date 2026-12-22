@@ -1,0 +1,378 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LeadCaptureModal from "../../components/LeadCaptureModal.astro";
+import { CHULETAS } from "../../data/recursos";
+import { PRICE } from "../../data/academy";
+
+export function getStaticPaths() {
+  return CHULETAS.map((c) => ({
+    params: { slug: c.id },
+    props: { chuleta: c },
+  }));
+}
+
+const COURSE_META: Record<string, { href: string; label: string; totalPages: number }> = {
+  sql: { href: "/cursos/sql", label: "Ver curso SQL for Data Analyst", totalPages: 17 },
+  powerbi: { href: "/cursos/powerbi", label: "Ver curso Power BI for Data Analyst", totalPages: 20 },
+  excel: { href: "/cursos/excel", label: "Ver curso Excel for Data Analyst", totalPages: 14 },
+  python: { href: "/cursos/python", label: "Ver curso Python for Data Analyst", totalPages: 19 },
+};
+
+const { chuleta } = Astro.props;
+const meta = COURSE_META[chuleta.id] || COURSE_META.sql;
+
+const pages = [
+  { num: 1, title: `Página 1 · Portada de ${chuleta.tool}`, img: `/img/recursos/${chuleta.id}-1.webp`, locked: false },
+  { num: 2, title: `Página 2 · Fundamentos clave`, img: `/img/recursos/${chuleta.id}-2.webp`, locked: false },
+  { num: 3, title: `Página 3 · Sintaxis y casos prácticos`, img: `/img/recursos/${chuleta.id}-3.webp`, locked: false },
+  { num: 4, title: `Página 4 · Ejemplos aplicados`, img: `/img/recursos/${chuleta.id}-4.webp`, locked: false },
+  { num: 5, title: `Páginas 5 a ${meta.totalPages} · Contenido avanzado`, img: `/img/recursos/${chuleta.id}-5.webp`, locked: true },
+];
+---
+
+<BaseLayout
+  title={`${chuleta.title} — Apuntes Paso a Paso | Data Academy`}
+  description={`Recorre una por una las primeras 4 tarjetas de la ${chuleta.title} y déjanos tus datos en la 5ta para recibir la información completa en tu correo.`}
+  noindex={true}
+>
+  <section class="da-hero-light chp-hero">
+    <div class="da-wrap chp-wrap-narrow">
+      <a href="/recursos" class="chp-back">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        Volver a Recursos
+      </a>
+
+      <div class="chp-head">
+        <div class="chp-id">
+          <img src={chuleta.logo} alt={chuleta.tool} />
+          <div>
+            <span class="da-kicker">Apuntes visuales · {meta.totalPages} páginas totales</span>
+            <h1 class="da-h1">{chuleta.title}</h1>
+          </div>
+        </div>
+        <div class="chp-badges">
+          <span class="chp-badge is-free"><i class="fas fa-layer-group" aria-hidden="true"></i> 4 tarjetas gratis</span>
+          <span class="chp-badge is-lock"><i class="fas fa-lock" aria-hidden="true"></i> En la 5ta te pedimos tus datos para enviarte la info</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visor uno por uno (estilo carrusel de apuntes: 4 libres + 5ta borrosa) -->
+  <section class="da-sec chp-sec">
+    <div class="da-wrap chp-wrap-narrow">
+      <div class="chp-deck" id="chp-deck">
+        <!-- Barra superior con progreso de 5 pasos clickeables -->
+        <div class="chp-deck-top">
+          <div class="chp-deck-title">
+            <span class="chp-step-pill" id="chp-step-pill">Tarjeta 1 de 5</span>
+            <strong id="chp-card-title">{pages[0].title}</strong>
+          </div>
+
+          <div class="chp-steps" id="chp-steps" role="tablist" aria-label="Tarjetas de la chuleta">
+            {pages.map((p, i) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={i === 0 ? "true" : "false"}
+                class:list={["chp-dot", { "is-active": i === 0, "is-lock": p.locked }]}
+                data-go={i}
+                aria-label={p.title}
+              >
+                {p.locked ? <i class="fas fa-lock" aria-hidden="true"></i> : p.num}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Barra de progreso lineal -->
+        <div class="chp-progress" aria-hidden="true">
+          {pages.map((p, i) => (
+            <span class:list={["chp-prog-seg", { "is-on": i === 0, "is-lock": p.locked }]} data-seg={i}></span>
+          ))}
+        </div>
+
+        <!-- Escenario de UNA sola tarjeta a la vez -->
+        <div class="chp-stage" id="chp-stage">
+          <button type="button" class="chp-side-arrow is-prev" id="chp-arrow-prev" aria-label="Tarjeta anterior" disabled>
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          </button>
+
+          <!-- Vista libre (Tarjetas 1 a 4) -->
+          <div class="chp-slide" id="chp-free-slide">
+            <img id="chp-img" src={pages[0].img} alt={pages[0].title} />
+          </div>
+
+          <!-- Vista borrosa bloqueada (Tarjeta 5) -->
+          <div class="chp-slide is-locked" id="chp-locked-slide" hidden>
+            <img id="chp-blur-img" src={pages[4].img} alt={`Vista borrosa de ${pages[4].title}`} />
+            <div class="chp-lock-overlay">
+              <span class="chp-lock-ico" aria-hidden="true">
+                <i class="fas fa-lock"></i>
+              </span>
+              <span class="chp-lock-kicker">Páginas 5 a {meta.totalPages} bloqueadas</span>
+              <h2>¿Quieres seguir con el resto de la chuleta?</h2>
+              <p>
+                Déjanos tus datos y te enviamos la información completa a tu correo (+ acceso al curso en vivo desde S/ {PRICE.course}).
+              </p>
+              <button type="button" class="chp-unlock-btn" id="chp-unlock-btn">
+                <i class="fas fa-envelope" aria-hidden="true"></i>
+                <span>Dejar mis datos para recibir la info</span>
+              </button>
+              <button type="button" class="chp-back-card" id="chp-back-card">
+                ← Volver a la tarjeta 4
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="chp-side-arrow is-next" id="chp-arrow-next" aria-label="Siguiente tarjeta">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Controles inferiores: Anterior / Siguiente -->
+        <div class="chp-deck-foot">
+          <button type="button" class="chp-nav-btn" id="chp-prev" disabled>
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <span>Anterior</span>
+          </button>
+
+          <span class="chp-hint" id="chp-hint">Usa ← → o desliza para pasar</span>
+
+          <button type="button" class="chp-nav-btn is-primary" id="chp-next">
+            <span id="chp-next-label">Siguiente tarjeta</span>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <LeadCaptureModal />
+</BaseLayout>
+
+<script
+  type="application/json"
+  id="chp-data"
+  set:html={JSON.stringify({
+    id: chuleta.id,
+    tool: chuleta.tool,
+    title: chuleta.title,
+    logo: chuleta.logo,
+    courseHref: meta.href,
+    courseLabel: meta.label,
+    pages,
+  })}
+></script>
+
+<script>
+  (() => {
+    const dataEl = document.getElementById("chp-data");
+    if (!dataEl) return;
+    const cfg = JSON.parse(dataEl.textContent || "{}");
+    const pages: any[] = cfg.pages || [];
+
+    const elPill = document.getElementById("chp-step-pill")!;
+    const elTitle = document.getElementById("chp-card-title")!;
+    const elFreeSlide = document.getElementById("chp-free-slide")!;
+    const elLockedSlide = document.getElementById("chp-locked-slide")!;
+    const elImg = document.getElementById("chp-img") as HTMLImageElement;
+    const elBlurImg = document.getElementById("chp-blur-img") as HTMLImageElement;
+    const elStage = document.getElementById("chp-stage")!;
+
+    const btnPrev = document.getElementById("chp-prev") as HTMLButtonElement;
+    const btnNext = document.getElementById("chp-next") as HTMLButtonElement;
+    const elNextLabel = document.getElementById("chp-next-label")!;
+    const arrowPrev = document.getElementById("chp-arrow-prev") as HTMLButtonElement;
+    const arrowNext = document.getElementById("chp-arrow-next") as HTMLButtonElement;
+    const btnUnlock = document.getElementById("chp-unlock-btn") as HTMLButtonElement;
+    const btnBackCard = document.getElementById("chp-back-card") as HTMLButtonElement;
+
+    const dots = [...document.querySelectorAll<HTMLButtonElement>("[data-go]")];
+    const segs = [...document.querySelectorAll<HTMLElement>("[data-seg]")];
+
+    let cur = 0;
+
+    function openLeadModal() {
+      (window as any).openResourceLeadModal?.({
+        id: cfg.id,
+        title: cfg.title,
+        tool: cfg.tool,
+        logo: cfg.logo,
+        courseHref: cfg.courseHref,
+        courseLabel: cfg.courseLabel,
+      });
+    }
+
+    function render() {
+      const p = pages[cur];
+      if (!p) return;
+
+      elPill.textContent = p.locked ? `Tarjeta ${p.num} · Bloqueada 🔒` : `Tarjeta ${p.num} de ${pages.length}`;
+      elTitle.textContent = p.title;
+
+      dots.forEach((d, i) => {
+        d.classList.toggle("is-active", i === cur);
+        d.classList.toggle("is-done", i < cur && !pages[i].locked);
+        d.setAttribute("aria-selected", String(i === cur));
+      });
+      segs.forEach((s, i) => {
+        s.classList.toggle("is-on", i <= cur);
+      });
+
+      btnPrev.disabled = cur === 0;
+      arrowPrev.disabled = cur === 0;
+
+      if (p.locked) {
+        elFreeSlide.hidden = true;
+        elLockedSlide.hidden = false;
+        elBlurImg.src = p.img;
+        elNextLabel.textContent = "Dejar mis datos 🔒";
+        arrowNext.disabled = true;
+      } else {
+        elLockedSlide.hidden = true;
+        elFreeSlide.hidden = false;
+        elImg.src = p.img;
+        elImg.alt = p.title;
+        const nextIsLocked = pages[cur + 1]?.locked;
+        elNextLabel.textContent = nextIsLocked ? "Siguiente tarjeta 🔒" : "Siguiente tarjeta";
+        arrowNext.disabled = false;
+      }
+    }
+
+    function goNext() {
+      if (pages[cur]?.locked) {
+        openLeadModal();
+        return;
+      }
+      if (cur < pages.length - 1) {
+        cur += 1;
+        render();
+      }
+    }
+
+    function goPrev() {
+      if (cur > 0) {
+        cur -= 1;
+        render();
+      }
+    }
+
+    dots.forEach((d) => {
+      d.addEventListener("click", () => {
+        cur = Number(d.dataset.go || 0);
+        render();
+      });
+    });
+
+    btnPrev.addEventListener("click", goPrev);
+    arrowPrev.addEventListener("click", goPrev);
+    btnNext.addEventListener("click", goNext);
+    arrowNext.addEventListener("click", goNext);
+    btnUnlock.addEventListener("click", openLeadModal);
+    btnBackCard.addEventListener("click", () => {
+      cur = Math.max(0, pages.length - 2);
+      render();
+    });
+
+    // Teclado ← / →
+    window.addEventListener("keydown", (e) => {
+      const leadOpen = document.querySelector<HTMLDialogElement>("dialog[open]");
+      if (leadOpen) return;
+      if (e.key === "ArrowRight") goNext();
+      if (e.key === "ArrowLeft") goPrev();
+    });
+
+    // Swipe táctil en celular
+    let touchX = 0;
+    elStage.addEventListener("touchstart", (e) => {
+      touchX = e.changedTouches[0]?.clientX || 0;
+    }, { passive: true });
+    elStage.addEventListener("touchend", (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchX;
+      if (Math.abs(dx) > 45) {
+        if (dx < 0) goNext();
+        else goPrev();
+      }
+    }, { passive: true });
+
+    render();
+  })();
+</script>
+
+<style>
+  .chp-wrap-narrow { max-width: 780px; }
+  .chp-hero { padding: 26px 0 20px; }
+  .chp-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text-muted); text-decoration: none; margin-bottom: 12px; }
+  .chp-back:hover { color: var(--primary-color); }
+  .chp-id { display: flex; align-items: center; gap: 14px; }
+  .chp-id img { width: 44px; height: 44px; object-fit: contain; padding: 6px; border-radius: 12px; background: #fff; border: 1px solid #DCE5EE; flex-shrink: 0; }
+  .chp-head .da-h1 { margin: 2px 0 0; font-size: clamp(1.6rem, 3.6vw, 2.25rem); }
+  .chp-badges { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chp-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .chp-badge.is-free { background: #E3F7FB; color: var(--primary-color); }
+  .chp-badge.is-lock { background: #FEF3C7; color: #B45309; }
+
+  .chp-sec { padding: 20px 0 68px; }
+  .chp-deck { background: #ffffff; border: 1px solid #DCE5EE; border-radius: 20px; padding: 18px; box-shadow: 0 20px 50px -30px rgba(6, 14, 42, 0.25); }
+
+  .chp-deck-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .chp-deck-title { display: flex; flex-direction: column; gap: 3px; }
+  .chp-step-pill { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.05em; }
+  .chp-deck-title strong { font-size: 16px; color: var(--navy); }
+
+  .chp-steps { display: flex; align-items: center; gap: 6px; }
+  .chp-dot { width: 32px; height: 32px; border-radius: 999px; border: 1px solid #D5E0EC; background: #F8FAFC; color: var(--text-muted); font: 700 12px "Inter", system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; transition: all 0.18s ease; }
+  .chp-dot:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .chp-dot.is-done { background: #E3F7FB; border-color: #7DD3FC; color: var(--primary-color); }
+  .chp-dot.is-active { background: var(--navy); border-color: var(--navy); color: #fff; transform: scale(1.06); }
+  .chp-dot.is-lock { background: #FEF3C7; border-color: #FCD34D; color: #D97706; }
+  .chp-dot.is-lock.is-active { background: #D97706; border-color: #D97706; color: #fff; }
+
+  .chp-progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+  .chp-prog-seg { height: 4px; border-radius: 999px; background: #E5ECF3; transition: background 0.25s ease; }
+  .chp-prog-seg.is-on { background: var(--accent-color); }
+  .chp-prog-seg.is-lock.is-on { background: #F59E0B; }
+
+  /* Escenario de 1 sola tarjeta */
+  .chp-stage { position: relative; border-radius: 14px; border: 1px solid #E5ECF3; background: #F8FAFC; overflow: hidden; display: grid; place-items: center; min-height: 460px; }
+  .chp-slide { width: 100%; display: grid; place-items: center; position: relative; }
+  .chp-slide[hidden] { display: none; }
+  .chp-slide img { display: block; width: 100%; max-height: 76vh; object-fit: contain; background: #fff; }
+
+  .chp-side-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(6, 14, 42, 0.78); color: #fff; font-size: 15px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); transition: background 0.18s ease, transform 0.18s ease; }
+  .chp-side-arrow:hover:not(:disabled) { background: var(--primary-color); transform: translateY(-50%) scale(1.06); }
+  .chp-side-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
+  .chp-side-arrow.is-prev { left: 12px; }
+  .chp-side-arrow.is-next { right: 12px; }
+
+  /* 5ta tarjeta borrosa */
+  .chp-slide.is-locked { min-height: 520px; overflow: hidden; }
+  .chp-slide.is-locked img { filter: blur(10px) brightness(0.55); transform: scale(1.06); pointer-events: none; }
+  .chp-lock-overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 22px; background: rgba(7, 17, 46, 0.56); color: #fff; }
+  .chp-lock-ico { width: 56px; height: 56px; border-radius: 50%; background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(251, 191, 36, 0.7); color: #FBBF24; font-size: 22px; display: grid; place-items: center; margin-bottom: 12px; }
+  .chp-lock-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #FBBF24; margin-bottom: 6px; }
+  .chp-lock-overlay h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 800; font-size: clamp(20px, 3vw, 26px); color: #fff; max-width: 420px; }
+  .chp-lock-overlay p { margin: 0 0 18px; max-width: 410px; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.9); }
+  .chp-unlock-btn { display: inline-flex; align-items: center; gap: 9px; padding: 12px 22px; border-radius: 999px; border: 0; background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; font: 700 14px "Inter", system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.7); transition: transform 0.16s ease, filter 0.16s ease; }
+  .chp-unlock-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .chp-back-card { margin-top: 12px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.78); font: 600 12.5px "Inter", system-ui, sans-serif; cursor: pointer; text-decoration: underline; }
+  .chp-back-card:hover { color: #fff; }
+
+  /* Footer navegación */
+  .chp-deck-foot { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .chp-hint { font-size: 12px; color: var(--text-muted); }
+  .chp-nav-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #D5E0EC; background: #fff; color: var(--navy); font: 700 13px "Inter", system-ui, sans-serif; cursor: pointer; transition: all 0.16s ease; }
+  .chp-nav-btn:hover:not(:disabled) { border-color: var(--primary-color); color: var(--primary-color); }
+  .chp-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .chp-nav-btn.is-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chp-nav-btn.is-primary:hover:not(:disabled) { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+
+  @media (max-width: 600px) {
+    .chp-deck { padding: 12px; border-radius: 16px; }
+    .chp-stage { min-height: 360px; }
+    .chp-side-arrow { width: 34px; height: 34px; font-size: 13px; }
+    .chp-hint { display: none; }
+    .chp-nav-btn { flex: 1; justify-content: center; }
+  }
+</style>

@@ -1,0 +1,584 @@
+---
+import { GOOGLE_SCRIPT_URL } from "../data/recursos";
+import { SQL_LEAD_SITUATIONS } from "../data/sqlChuletas";
+import { PRICE, spec } from "../data/academy";
+---
+
+<dialog id="lead-resource-modal" class="lr-modal" aria-labelledby="lr-modal-title">
+  <div class="lr-wrap">
+    <div class="lr-head">
+      <div class="lr-head-meta">
+        <img id="lr-logo" src="/img/logo/logo_pestana.png" alt="" />
+        <div>
+          <span class="lr-kicker" id="lr-kicker">Acceso al curso · Data Academy</span>
+          <h3 id="lr-modal-title">Continúa aprendiendo</h3>
+        </div>
+      </div>
+      <button type="button" class="lr-close" id="lr-close" aria-label="Cerrar ventana">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="lr-body">
+      <!-- Paso 1: Formulario de 3 campos (sin teléfono, sin descarga directa de PDF) -->
+      <form id="lr-form" class="lr-form" novalidate>
+        <p class="lr-intro">
+          Déjanos estos <strong>3 datos</strong> para enviarte la información completa de las clases y desbloquear el acceso a <b id="lr-resource-label">este módulo</b>.
+        </p>
+
+        <div class="lr-field">
+          <label for="lr-nombre">Nombre</label>
+          <input
+            id="lr-nombre"
+            name="nombre"
+            type="text"
+            autocomplete="given-name"
+            placeholder="Tu nombre"
+            required
+          />
+        </div>
+
+        <div class="lr-field">
+          <label for="lr-correo">Correo electrónico</label>
+          <input
+            id="lr-correo"
+            name="correo"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="tunombre@correo.com"
+            required
+          />
+        </div>
+
+        <div class="lr-field">
+          <label for="lr-situacion">¿Cuál es tu situación actual?</label>
+          <div class="lr-select-wrap">
+            <select id="lr-situacion" name="situacion" required>
+              <option value="" disabled selected>Selecciona una opción...</option>
+              {SQL_LEAD_SITUATIONS.map((opt) => (
+                <option value={opt}>{opt}</option>
+              ))}
+            </select>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <p id="lr-error" class="lr-error" role="alert" hidden></p>
+
+        <button type="submit" id="lr-submit" class="da-btn lr-submit">
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
+          <span>Recibir info y ver cómo desbloquear</span>
+        </button>
+
+        <p class="lr-privacy">
+          <i class="fas fa-shield-halved" aria-hidden="true"></i>
+          No pedimos teléfono. Te enviaremos información de las clases y acceso al programa completo.
+        </p>
+      </form>
+
+      <!-- Paso 2: Saludo personalizado + Conversión a Curso / WhatsApp (sin regalar PDF) -->
+      <div id="lr-success" class="lr-success" hidden>
+        <div class="lr-ok-badge">
+          <i class="fas fa-check" aria-hidden="true"></i>
+        </div>
+        <h4 id="lr-greeting">¡Listo! Recibimos tus datos</h4>
+        <p class="lr-ok-sub" id="lr-ok-sub">
+          Las guías completas, ejercicios guiados y clases en vivo son exclusivas para alumnos inscritos en el curso.
+        </p>
+
+        <div class="lr-offer-box">
+          <span class="lr-offer-k">Preventa exclusiva · Clases en vivo</span>
+          <div class="lr-offer-price">
+            <b>S/ {PRICE.course}</b>
+            <s>Antes S/ {PRICE.courseRegular}</s>
+            <em>Separa con S/ {PRICE.deposit}</em>
+          </div>
+        </div>
+
+        <div class="lr-ok-actions">
+          <a
+            id="lr-wa-cta"
+            href="https://api.whatsapp.com/send/?phone=51986575257"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="da-btn da-btn-wa lr-btn-full"
+          >
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+            <span>Inscribirme por WhatsApp</span>
+          </a>
+          <a id="lr-course-link" href="/cursos/sql" class="da-btn da-btn-ghost lr-btn-full">
+            <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+            <span id="lr-course-text">Ver temario del curso en vivo</span>
+          </a>
+        </div>
+
+        <a href={spec.href} class="lr-spec-link">
+          ¿Quieres los 5 cursos juntos? Ver {spec.name} →
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script define:vars={{ GOOGLE_SCRIPT_URL, PRICE_COURSE: PRICE.course }}>
+  const modal = document.getElementById("lead-resource-modal");
+  const closeBtn = document.getElementById("lr-close");
+  const form = document.getElementById("lr-form");
+  const successBox = document.getElementById("lr-success");
+  const errorBox = document.getElementById("lr-error");
+  const submitBtn = document.getElementById("lr-submit");
+
+  const logoEl = document.getElementById("lr-logo");
+  const kickerEl = document.getElementById("lr-kicker");
+  const titleEl = document.getElementById("lr-modal-title");
+  const resourceLabelEl = document.getElementById("lr-resource-label");
+
+  const nombreInput = document.getElementById("lr-nombre");
+  const correoInput = document.getElementById("lr-correo");
+  const situacionSelect = document.getElementById("lr-situacion");
+
+  const greetingEl = document.getElementById("lr-greeting");
+  const okSubEl = document.getElementById("lr-ok-sub");
+  const waCta = document.getElementById("lr-wa-cta");
+  const courseLink = document.getElementById("lr-course-link");
+  const courseText = document.getElementById("lr-course-text");
+
+  const STORAGE_KEY = "recursos_leads_data_academy";
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  let currentResource = {
+    id: "sql",
+    title: "Guía Visual SQL",
+    tool: "SQL",
+    logo: "/img/formation/2sqlserver.png",
+    courseHref: "/cursos/sql",
+    courseLabel: "Ver curso SQL for Data Analyst",
+  };
+
+  function showError(msg) {
+    if (!errorBox) return;
+    if (!msg) {
+      errorBox.hidden = true;
+      errorBox.textContent = "";
+      return;
+    }
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+  }
+
+  function applySuccessView(nombre, situacion) {
+    const firstName = nombre.trim().split(/\s+/)[0] || nombre.trim();
+    greetingEl.textContent = `¡Listo, ${firstName}! Ya registramos tu interés`;
+    okSubEl.textContent = `Para desbloquear el material completo de ${currentResource.tool}, casos reales y clases en vivo con docente, inscríbete al curso o escríbenos por WhatsApp.`;
+    courseLink.href = currentResource.courseHref || "/cursos";
+    courseText.textContent = currentResource.courseLabel || `Ver curso de ${currentResource.tool}`;
+
+    const waMsg = `Hola, soy ${nombre} (${situacion}). Estuve viendo el paso a paso de ${currentResource.title} en /recursos y quiero desbloquear el contenido completo inscribiéndome al curso de ${currentResource.tool} (S/ ${PRICE_COURSE}).`;
+    waCta.href = `https://api.whatsapp.com/send/?phone=51986575257&text=${encodeURIComponent(waMsg)}&type=phone_number&app_absent=0`;
+
+    form.hidden = true;
+    successBox.hidden = false;
+  }
+
+  window.openResourceLeadModal = (res) => {
+    currentResource = res;
+    logoEl.src = res.logo || "/img/logo/logo_pestana.png";
+    logoEl.alt = res.tool || "Data Academy";
+    kickerEl.textContent = `${res.tool} · Contenido completo del curso`;
+    titleEl.textContent = `Desbloquear ${res.title}`;
+    resourceLabelEl.textContent = res.title;
+
+    showError("");
+    form.hidden = false;
+    successBox.hidden = true;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const last = Array.isArray(saved) ? saved[saved.length - 1] : null;
+      if (last) {
+        if (!nombreInput.value && last.nombre) nombreInput.value = last.nombre;
+        if (!correoInput.value && last.correo) correoInput.value = last.correo;
+        if (!situacionSelect.value && last.situacion) situacionSelect.value = last.situacion;
+      }
+    } catch {}
+
+    modal.showModal();
+    setTimeout(() => nombreInput.focus(), 60);
+  };
+
+  closeBtn?.addEventListener("click", () => modal.close());
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showError("");
+
+    const nombre = nombreInput.value.trim();
+    const correo = correoInput.value.trim();
+    const situacion = situacionSelect.value.trim();
+
+    if (nombre.length < 2) {
+      showError("Por favor ingresa tu nombre para continuar.");
+      nombreInput.focus();
+      return;
+    }
+    if (!EMAIL_RE.test(correo)) {
+      showError("Ingresa un correo electrónico válido (ej. nombre@gmail.com).");
+      correoInput.focus();
+      return;
+    }
+    if (!situacion) {
+      showError("Selecciona tu situación actual para continuar.");
+      situacionSelect.focus();
+      return;
+    }
+
+    const btnText = submitBtn.querySelector("span");
+    submitBtn.disabled = true;
+    if (btnText) btnText.textContent = "Registrando...";
+
+    const now = new Date().toLocaleString("es-PE", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+
+    const record = {
+      nombre,
+      correo,
+      situacion,
+      recurso: `Guía interactiva: ${currentResource.title}`,
+      fechaHora: now,
+    };
+
+    try {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      list.push(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      localStorage.setItem("sql_user_name", nombre);
+    } catch {}
+
+    let sent = false;
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(record),
+      });
+      if (res.ok) sent = true;
+    } catch {}
+
+    if (!sent && GOOGLE_SCRIPT_URL) {
+      try {
+        const legacyPayload = {
+          nombre,
+          telefono: "",
+          correo,
+          curso: `Interés Curso ${currentResource.tool} (Guía ${currentResource.title})`,
+          preferencia: "Guía Interactiva /recursos",
+          horario: "",
+          nivel: situacion,
+          estado: "Nuevo",
+          notas: "Bloqueo de guía paso a paso en /recursos (sin descarga PDF)",
+          fechaHora: now,
+        };
+        const params = new URLSearchParams(legacyPayload);
+        await fetch(`${GOOGLE_SCRIPT_URL}?${params.toString()}`, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(legacyPayload),
+        });
+      } catch {}
+    }
+
+    submitBtn.disabled = false;
+    if (btnText) btnText.textContent = "Recibir info y ver cómo desbloquear";
+    applySuccessView(nombre, situacion);
+  });
+</script>
+
+<style>
+  .lr-modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    width: min(460px, calc(100% - 24px));
+    max-height: calc(100dvh - 32px);
+    background: #fff;
+    color: var(--text-main);
+    box-shadow: 0 36px 80px -24px rgba(6, 14, 42, 0.55);
+    overflow: hidden;
+  }
+  .lr-modal::backdrop {
+    background: rgba(6, 14, 42, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .lr-wrap {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+  }
+  .lr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--navy);
+    color: #fff;
+  }
+  .lr-head-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .lr-head-meta img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    padding: 5px;
+    border-radius: 10px;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .lr-kicker {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5dd8e8;
+  }
+  .lr-head h3 {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .lr-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .lr-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .lr-body {
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .lr-form[hidden],
+  .lr-success[hidden] {
+    display: none;
+  }
+  .lr-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lr-intro {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .lr-intro strong,
+  .lr-intro b {
+    color: var(--text-main);
+  }
+  .lr-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lr-field label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .lr-field input,
+  .lr-field select {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-color);
+    background: #fff;
+    color: var(--text-main);
+    font: 500 14px "Inter", system-ui, sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .lr-field input:focus,
+  .lr-field select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(0, 163, 200, 0.15);
+  }
+  .lr-select-wrap {
+    position: relative;
+  }
+  .lr-select-wrap select {
+    appearance: none;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  .lr-select-wrap i {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .lr-error {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .lr-submit {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    height: 46px;
+    font-size: 14.5px;
+  }
+  .lr-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .lr-privacy {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .lr-privacy i {
+    color: var(--accent-color);
+    flex-shrink: 0;
+  }
+
+  .lr-success {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .lr-ok-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #e3f9ee;
+    color: #15803d;
+    font-size: 20px;
+    border: 1px solid #bbf7d0;
+  }
+  .lr-success h4 {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--text-main);
+  }
+  .lr-ok-sub {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .lr-offer-box {
+    width: 100%;
+    margin-top: 4px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+  }
+  .lr-offer-k {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+  }
+  .lr-offer-price {
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lr-offer-price b {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--navy);
+  }
+  .lr-offer-price s {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .lr-offer-price em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .lr-ok-actions {
+    width: 100%;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lr-btn-full {
+    width: 100%;
+    text-align: center;
+  }
+  .lr-spec-link {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary-color);
+  }
+  .lr-spec-link:hover {
+    color: var(--accent-color);
+  }
+</style>

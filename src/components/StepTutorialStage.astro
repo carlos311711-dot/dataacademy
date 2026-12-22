@@ -1,0 +1,832 @@
+---
+import { TUTORIALS } from "../data/recursos";
+const initial = TUTORIALS[0];
+const initialStep = initial.steps[0];
+---
+
+<div class="sts-shell" id="tutorial-stage" aria-live="polite">
+  <!-- Barra superior minimalista: meta + título + stepper Paso X de N -->
+  <div class="sts-top">
+    <div class="sts-title-wrap">
+      <div class="sts-meta-line">
+        <span class="sts-tool" id="sts-tool">{initial.tool}</span>
+        <span class="sts-dot" aria-hidden="true">·</span>
+        <span class="sts-topic" id="sts-topic">{initial.topicTag}</span>
+      </div>
+      <h3 id="sts-title">{initial.title}</h3>
+      <p id="sts-subtitle">{initial.subtitle}</p>
+    </div>
+
+    <div class="sts-stepper" role="group" aria-label="Navegación paso a paso">
+      <button type="button" id="sts-prev" class="sts-btn" aria-label="Paso anterior" disabled>
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>Anterior</span>
+      </button>
+
+      <span class="sts-step-counter" id="sts-counter">
+        Paso 1 de {initial.steps.length}
+      </span>
+
+      <button type="button" id="sts-next" class="sts-btn sts-btn-primary">
+        <span>Siguiente</span>
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </button>
+
+      <button
+        type="button"
+        id="sts-reset"
+        class="sts-btn sts-btn-icon"
+        aria-label="Reiniciar al paso 1"
+        title="Volver al paso 1"
+      >
+        <i class="fas fa-rotate-left" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de progreso sutil -->
+  <div class="sts-progress-track" aria-hidden="true">
+    <div
+      class="sts-progress-fill"
+      id="sts-progress"
+      style={`width:${(1 / initial.steps.length) * 100}%`}
+    ></div>
+  </div>
+
+  <!-- Pipeline horizontal de pasos clicables -->
+  <div class="sts-pipeline-bar">
+    <div class="sts-pipeline" id="sts-pipeline" role="tablist" aria-label="Pasos del tutorial"></div>
+  </div>
+
+  <!-- Bloque Código + Explicación del paso actual -->
+  <div class="sts-logic-row">
+    <pre class="sts-code" id="sts-code" aria-label="Consulta o código analizado"></pre>
+
+    <div class="sts-explain-box">
+      <div class="sts-explain-head">
+        <span class="sts-pill" id="sts-pill">{initialStep.pill}</span>
+      </div>
+      <p id="sts-explain">{initialStep.explain}</p>
+      <div class="sts-explain-links">
+        <a id="sts-course-link" href={initial.courseHref} class="sts-course">
+          <span id="sts-course-label">{initial.courseLabel}</span> →
+        </a>
+        <a
+          id="sts-ext-link"
+          href={initial.externalUrl || "#"}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sts-ext"
+          hidden={!initial.externalUrl}
+        >
+          <span id="sts-ext-label">{initial.externalLabel || ""}</span>
+          <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flujo horizontal limpio: Tabla origen -> Transformación / Paso actual -> Resultado -->
+  <div class="sts-tables-grid">
+    <div class="sts-table-card">
+      <div class="sts-table-head">
+        <span id="sts-src-title">{initial.sourceTitle}</span>
+        <em id="sts-src-note">{initialStep.sourceNote}</em>
+      </div>
+      <div class="sts-scroll">
+        <table class="sts-table" id="sts-src-table"></table>
+      </div>
+    </div>
+
+    <div class="sts-transform-node" aria-label="Transformación aplicada en este paso">
+      <span class="sts-node-label">Transformación</span>
+      <div class="sts-node-arrow" aria-hidden="true">
+        <span class="sts-arrow-desktop">→</span>
+        <span class="sts-arrow-mobile">↓</span>
+      </div>
+      <strong class="sts-node-op" id="sts-transform-label">{initialStep.transformLabel}</strong>
+    </div>
+
+    <div class="sts-table-card sts-table-result">
+      <div class="sts-table-head">
+        <span id="sts-res-title">{initial.resultTitle}</span>
+        <em id="sts-res-note">{initialStep.resultNote}</em>
+      </div>
+      <div class="sts-scroll">
+        <table class="sts-table" id="sts-res-table"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="tutorials-data" set:html={JSON.stringify(TUTORIALS)}></script>
+
+<script>
+  type TutorialCol = { name: string; state?: "active" | "dim" | "new" };
+  type TutorialRow = { cells: string[]; state?: "ok" | "match" | "out" | "dim" | "new"; badge?: string };
+  type TutorialStep = {
+    pill: string;
+    pipelineIdx: number;
+    activeLines: number[];
+    transformLabel: string;
+    explain: string;
+    sourceCols: TutorialCol[];
+    sourceRows: TutorialRow[];
+    sourceNote: string;
+    resultCols: TutorialCol[];
+    resultRows: TutorialRow[];
+    resultNote: string;
+  };
+  type TutorialData = {
+    id: string;
+    tool: string;
+    topicTag: string;
+    title: string;
+    subtitle: string;
+    pipeline: string[];
+    codeLines: string[];
+    sourceTitle: string;
+    resultTitle: string;
+    externalLabel?: string;
+    externalUrl?: string;
+    courseHref: string;
+    courseLabel: string;
+    steps: TutorialStep[];
+  };
+
+  const tutorials: TutorialData[] = JSON.parse(
+    document.getElementById("tutorials-data")!.textContent!,
+  );
+
+  const toolEl = document.getElementById("sts-tool")!;
+  const topicEl = document.getElementById("sts-topic")!;
+  const counterEl = document.getElementById("sts-counter")!;
+  const titleEl = document.getElementById("sts-title")!;
+  const subtitleEl = document.getElementById("sts-subtitle")!;
+  const progressEl = document.getElementById("sts-progress") as HTMLElement;
+  const pipelineEl = document.getElementById("sts-pipeline")!;
+  const codeEl = document.getElementById("sts-code")!;
+  const pillEl = document.getElementById("sts-pill")!;
+  const explainEl = document.getElementById("sts-explain")!;
+  const extLink = document.getElementById("sts-ext-link") as HTMLAnchorElement;
+  const extLabel = document.getElementById("sts-ext-label")!;
+  const courseLink = document.getElementById("sts-course-link") as HTMLAnchorElement;
+  const courseLabel = document.getElementById("sts-course-label")!;
+
+  const transformLabelEl = document.getElementById("sts-transform-label")!;
+  const srcTitleEl = document.getElementById("sts-src-title")!;
+  const srcNoteEl = document.getElementById("sts-src-note")!;
+  const srcTableEl = document.getElementById("sts-src-table")!;
+  const resTitleEl = document.getElementById("sts-res-title")!;
+  const resNoteEl = document.getElementById("sts-res-note")!;
+  const resTableEl = document.getElementById("sts-res-table")!;
+
+  const prevBtn = document.getElementById("sts-prev") as HTMLButtonElement;
+  const nextBtn = document.getElementById("sts-next") as HTMLButtonElement;
+  const resetBtn = document.getElementById("sts-reset") as HTMLButtonElement;
+
+  let activeTutIdx = 0;
+  let activeStepIdx = 0;
+
+  function renderTable(
+    table: Element,
+    cols: TutorialCol[],
+    rows: TutorialRow[],
+    hasBadge: boolean,
+  ) {
+    table.innerHTML = "";
+    const thead = document.createElement("thead");
+    const trH = document.createElement("tr");
+    cols.forEach((c) => {
+      const th = document.createElement("th");
+      th.textContent = c.name;
+      if (c.state) th.className = `col-${c.state}`;
+      trH.append(th);
+    });
+    if (hasBadge) {
+      const thB = document.createElement("th");
+      thB.textContent = "Estado";
+      thB.className = "col-state";
+      trH.append(thB);
+    }
+    thead.append(trH);
+
+    const tbody = document.createElement("tbody");
+    rows.forEach((r) => {
+      const tr = document.createElement("tr");
+      if (r.state) tr.className = `st-${r.state}`;
+      r.cells.forEach((cell, cIdx) => {
+        const td = document.createElement("td");
+        td.textContent = cell;
+        const colState = cols[cIdx]?.state;
+        if (colState) td.className = `col-${colState}`;
+        tr.append(td);
+      });
+      if (hasBadge) {
+        const tdB = document.createElement("td");
+        tdB.className = "td-badge";
+        const span = document.createElement("span");
+        span.className = `row-state rs-${r.state || "ok"}`;
+        span.textContent = r.badge || "";
+        tdB.append(span);
+        tr.append(tdB);
+      }
+      tbody.append(tr);
+    });
+    table.append(thead, tbody);
+  }
+
+  function renderTutorial() {
+    const tut = tutorials[activeTutIdx];
+    const st = tut.steps[activeStepIdx];
+    const total = tut.steps.length;
+
+    toolEl.textContent = tut.tool;
+    topicEl.textContent = tut.topicTag;
+    counterEl.textContent = `Paso ${activeStepIdx + 1} de ${total}`;
+    titleEl.textContent = tut.title;
+    subtitleEl.textContent = tut.subtitle;
+    progressEl.style.width = `${((activeStepIdx + 1) / total) * 100}%`;
+
+    pipelineEl.innerHTML = "";
+    tut.pipeline.forEach((label, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement("span");
+        sep.className = "sts-pipe-sep";
+        sep.textContent = "→";
+        sep.setAttribute("aria-hidden", "true");
+        pipelineEl.append(sep);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = `${idx + 1}. ${label}`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", idx === st.pipelineIdx ? "true" : "false");
+      btn.className =
+        idx === st.pipelineIdx ? "on" : idx < st.pipelineIdx ? "done" : "";
+      btn.addEventListener("click", () => {
+        activeStepIdx = idx;
+        renderTutorial();
+      });
+      pipelineEl.append(btn);
+    });
+
+    codeEl.innerHTML = "";
+    tut.codeLines.forEach((line, idx) => {
+      const div = document.createElement("div");
+      if (st.activeLines.includes(idx)) div.className = "hl";
+      div.textContent = line;
+      codeEl.append(div);
+    });
+
+    pillEl.textContent = st.pill;
+    explainEl.textContent = st.explain;
+    transformLabelEl.textContent = st.transformLabel;
+
+    if (tut.externalUrl && tut.externalLabel) {
+      extLink.href = tut.externalUrl;
+      extLabel.textContent = tut.externalLabel;
+      extLink.hidden = false;
+    } else {
+      extLink.hidden = true;
+    }
+    courseLink.href = tut.courseHref;
+    courseLabel.textContent = tut.courseLabel;
+
+    srcTitleEl.textContent = tut.sourceTitle;
+    srcNoteEl.textContent = st.sourceNote;
+    renderTable(
+      srcTableEl,
+      st.sourceCols,
+      st.sourceRows,
+      st.sourceRows.some((r) => Boolean(r.badge)),
+    );
+
+    resTitleEl.textContent = tut.resultTitle;
+    resNoteEl.textContent = st.resultNote;
+    renderTable(resTableEl, st.resultCols, st.resultRows, false);
+
+    prevBtn.disabled = activeStepIdx === 0;
+    resetBtn.disabled = activeStepIdx === 0;
+    const nextSpan = nextBtn.querySelector("span");
+    const nextIcon = nextBtn.querySelector("i");
+    if (activeStepIdx === total - 1) {
+      if (nextSpan) nextSpan.textContent = "Reiniciar";
+      if (nextIcon) nextIcon.className = "fas fa-rotate-left";
+    } else {
+      if (nextSpan) nextSpan.textContent = "Siguiente";
+      if (nextIcon) nextIcon.className = "fas fa-arrow-right";
+    }
+  }
+
+  (window as unknown as Record<string, unknown>).selectVisualizerTutorial = (id: string) => {
+    const idx = tutorials.findIndex((t) => t.id === id);
+    if (idx === -1) return;
+    activeTutIdx = idx;
+    activeStepIdx = 0;
+    renderTutorial();
+    document.querySelectorAll<HTMLElement>(".viz-card").forEach((card) => {
+      card.classList.toggle("is-active", card.dataset.tutorial === id);
+    });
+  };
+
+  prevBtn.addEventListener("click", () => {
+    if (activeStepIdx > 0) {
+      activeStepIdx--;
+      renderTutorial();
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    const max = tutorials[activeTutIdx].steps.length - 1;
+    activeStepIdx = activeStepIdx < max ? activeStepIdx + 1 : 0;
+    renderTutorial();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    activeStepIdx = 0;
+    renderTutorial();
+  });
+
+  renderTutorial();
+</script>
+
+<style>
+  .sts-shell {
+    margin-top: 28px;
+    border-radius: 16px;
+    background: #ffffff;
+    color: var(--text-main);
+    border: 1px solid #DCE5EE;
+    box-shadow: 0 10px 30px -22px rgba(6, 14, 42, 0.22);
+    overflow: hidden;
+  }
+
+  .sts-top {
+    padding: 22px 24px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sts-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .sts-tool {
+    color: var(--primary-color);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .sts-dot {
+    opacity: 0.45;
+  }
+  .sts-topic {
+    color: #64748b;
+  }
+
+  .sts-title-wrap h3 {
+    margin: 6px 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    letter-spacing: -0.02em;
+    color: var(--navy);
+  }
+  .sts-title-wrap p {
+    margin: 5px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 580px;
+  }
+
+  /* Stepper minimalista */
+  .sts-stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sts-step-counter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .sts-btn {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #DCE5EE;
+    background: #ffffff;
+    color: var(--text-main);
+    font: 600 13px "Inter", system-ui, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s, opacity 0.2s;
+  }
+  .sts-btn:hover:not(:disabled) {
+    border-color: var(--navy);
+    background: #F8FAFC;
+  }
+  .sts-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .sts-btn-primary {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+    padding: 0 16px;
+  }
+  .sts-btn-primary:hover:not(:disabled) {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+  }
+  .sts-btn-icon {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+    color: var(--text-muted);
+  }
+
+  .sts-progress-track {
+    height: 2px;
+    background: #EDF2F7;
+    width: 100%;
+  }
+  .sts-progress-fill {
+    height: 100%;
+    background: var(--accent-color);
+    transition: width 0.28s var(--ease);
+  }
+
+  /* Pipeline horizontal sobrio */
+  .sts-pipeline-bar {
+    padding: 10px 24px;
+    border-bottom: 1px solid #EDF2F7;
+    background: #FAFCFE;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sts-pipeline-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .sts-pipeline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: max-content;
+  }
+  .sts-pipeline :global(button) {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748b;
+    font: 600 11.5px var(--font-mono);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .sts-pipeline :global(button:hover) {
+    color: var(--navy);
+    background: #EFF4F9;
+  }
+  .sts-pipeline :global(button.done) {
+    color: var(--primary-color);
+  }
+  .sts-pipeline :global(button.on) {
+    background: #E8F7FB;
+    border-color: #BAE6F2;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .sts-pipeline :global(.sts-pipe-sep) {
+    color: #CBD5E1;
+    font-size: 11px;
+    user-select: none;
+  }
+
+  /* Bloque Código + Explicación */
+  .sts-logic-row {
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 16px;
+    border-bottom: 1px solid #EDF2F7;
+  }
+  .sts-code {
+    margin: 0;
+    padding: 12px 0;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E5ECF3;
+    font: 12.5px/1.68 var(--font-mono);
+    color: #64748b;
+    overflow-x: auto;
+  }
+  .sts-code :global(div) {
+    padding: 1px 16px;
+    border-left: 3px solid transparent;
+    white-space: pre;
+    transition: background 0.2s, color 0.2s;
+  }
+  .sts-code :global(div.hl) {
+    background: #E8F7FB;
+    border-left-color: var(--accent-color);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .sts-explain-box {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #E5ECF3;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sts-explain-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sts-pill {
+    font: 700 11px var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+  }
+  .sts-explain-box p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #1E293B;
+  }
+  .sts-explain-links {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #EDF2F7;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .sts-course {
+    color: var(--primary-color);
+    font-weight: 700;
+  }
+  .sts-course:hover {
+    color: var(--accent-color);
+  }
+  .sts-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .sts-ext[hidden] {
+    display: none;
+  }
+  .sts-ext:hover {
+    color: var(--navy);
+  }
+
+  /* Vista horizontal 3 columnas: Origen -> Transformación -> Resultado */
+  .sts-tables-grid {
+    padding: 20px 24px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(136px, 168px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .sts-table-card {
+    border-radius: 10px;
+    border: 1px solid #E5ECF3;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .sts-table-result {
+    border-color: #BAE6F2;
+  }
+  .sts-table-head {
+    padding: 9px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #FAFCFE;
+    border-bottom: 1px solid #EDF2F7;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .sts-table-result .sts-table-head {
+    background: #F4FBFE;
+    border-bottom-color: #DCEFF6;
+  }
+  .sts-table-head em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  .sts-transform-node {
+    padding: 12px 10px;
+    border-radius: 10px;
+    border: 1px dashed #CBD5E1;
+    background: #FAFCFE;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .sts-node-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .sts-node-arrow {
+    color: var(--accent-color);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .sts-arrow-mobile {
+    display: none;
+  }
+  .sts-node-op {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--navy);
+    word-break: break-word;
+  }
+
+  .sts-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .sts-table :global(th) {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    border-bottom: 1px solid #EDF2F7;
+    white-space: nowrap;
+  }
+  .sts-table :global(th.col-dim),
+  .sts-table :global(td.col-dim) {
+    opacity: 0.42;
+  }
+  .sts-table :global(th.col-new) {
+    color: var(--primary-color);
+  }
+  .sts-table :global(td) {
+    padding: 8px 12px;
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--text-main);
+    white-space: nowrap;
+    transition: opacity 0.2s, background 0.2s;
+  }
+  .sts-table :global(tbody tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  /* Estados sutiles sin colores chillones */
+  .sts-table :global(tr.st-match td) {
+    background: #F0F9FF;
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .sts-table :global(tr.st-new td) {
+    background: #E8F7FB;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .sts-table :global(tr.st-out td) {
+    background: #FFF8F8;
+    color: #94A3B8;
+    text-decoration: line-through;
+  }
+  .sts-table :global(tr.st-dim td) {
+    opacity: 0.4;
+  }
+  .sts-table :global(.td-badge) {
+    text-decoration: none !important;
+  }
+  .sts-table :global(.row-state) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .sts-table :global(.rs-match) {
+    color: #0F766E;
+  }
+  .sts-table :global(.rs-out) {
+    color: #B91C1C;
+  }
+  .sts-table :global(.rs-dim) {
+    color: #94A3B8;
+  }
+
+  @media (max-width: 960px) {
+    .sts-logic-row {
+      grid-template-columns: 1fr;
+    }
+    .sts-tables-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .sts-transform-node {
+      flex-direction: row;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+    }
+    .sts-arrow-desktop {
+      display: none;
+    }
+    .sts-arrow-mobile {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sts-top,
+    .sts-pipeline-bar,
+    .sts-logic-row,
+    .sts-tables-grid {
+      padding-inline: 14px;
+    }
+    .sts-stepper {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      align-items: center;
+      gap: 6px;
+    }
+    .sts-btn {
+      min-height: 40px;
+      height: 40px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      gap: 5px;
+      justify-content: center;
+    }
+    .sts-btn-primary {
+      padding: 0 10px;
+    }
+    .sts-btn-icon {
+      width: 38px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .sts-step-counter {
+      font-size: 11px;
+      padding: 0 2px;
+      text-align: center;
+    }
+  }
+</style>

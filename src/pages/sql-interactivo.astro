@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SqlLab from "../components/SqlLab.astro";
+---
+
+<BaseLayout
+  title="SQL Interactivo | Data Academy"
+  description="Laboratorio interactivo paso a paso de SQL con datasets reales (Ventas_Diarias y BD_BANCO)."
+  noindex={true}
+>
+  <section class="da-hero-light sqli-hero">
+    <div class="da-wrap">
+      <span class="da-kicker">Acceso directo · Laboratorio SQL</span>
+      <h1 class="da-h1">
+        Entiende cómo piensa SQL <span class="da-pill">paso a paso.</span>
+      </h1>
+      <p class="da-lead">
+        Datasets y consultas reales del curso <strong>SQL for Data Analyst</strong>: Retail Doña Irene (<code>Ventas_Diarias</code>) y Banca (<code>BD_BANCO</code>). Haz clic en cualquier fila para inspeccionarla.
+      </p>
+    </div>
+  </section>
+
+  <section class="da-sec soft sqli-sec">
+    <div class="da-wrap" id="laboratorio-sql">
+      <SqlLab />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sqli-hero { padding: 36px 0 28px; }
+  .sqli-hero .da-h1 { margin-top: 8px; font-size: clamp(1.85rem, 4.2vw, 2.75rem); }
+  .sqli-hero .da-lead { margin-top: 10px; max-width: 680px; font-size: 15.5px; }
+  .sqli-hero code { font-family: var(--font-mono); font-size: 13px; padding: 1px 6px; border-radius: 5px; background: #E8F0F7; color: var(--navy); }
+  .sqli-sec { padding: 40px 0 72px; }
+</style>

@@ -1,0 +1,144 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { CHULETAS } from "../data/recursos";
+---
+
+<BaseLayout
+  title="Recursos y Apuntes Visuales | Data Academy"
+  description="Revisa gratis las 3 primeras tarjetas de nuestros apuntes visuales de SQL, Power BI, Excel y Python."
+>
+  <!-- Encabezado único compacto + tarjetas de chuletas -->
+  <section id="apuntes" class="da-hero-light rec-main">
+    <div class="da-wrap">
+      <div class="rec-top-bar">
+        <div>
+          <span class="da-pillnote rv">
+            <span class="beta-dot">BETA</span>
+            Recursos gratuitos · Data Academy
+          </span>
+          <h1 class="da-h1 rv" style="--d:.05s">
+            Apuntes y chuletas <span class="da-pill">paso a paso.</span>
+          </h1>
+        </div>
+
+        <div class="da-pills rec-filter" role="tablist" aria-label="Filtrar guías por herramienta">
+          <button type="button" class="on" data-chuleta-filter="all">
+            Todas <small>{CHULETAS.length}</small>
+          </button>
+          {CHULETAS.map((c) => (
+            <button type="button" data-chuleta-filter={c.id}>
+              {c.tool}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="ch-grid" id="chuletas-grid">
+        {CHULETAS.map((c, i) => (
+          <article
+            class="ch-card rv"
+            style={`--d:${(i * 0.04).toFixed(2)}s;--c:${c.color}`}
+            data-chuleta={c.id}
+          >
+            <div class="ch-card-top">
+              <div class="ch-card-id">
+                <img src={c.logo} alt={c.tool} loading="lazy" />
+                <div>
+                  <h3>{c.title}</h3>
+                  <span>{c.pages.replace("· PDF", "· Apuntes")}</span>
+                </div>
+              </div>
+              <span class="ch-preview-pill">4 gratis · 5ta 🔒</span>
+            </div>
+
+            <!-- Portada limpia clickeable (sin ícono de video) -->
+            <a
+              href={`/recursos/${c.id}`}
+              class="ch-thumb"
+              aria-label={`Abrir tarjetas de ${c.title}`}
+            >
+              <img src={c.previews[0]} alt={c.previewAlts[0]} loading="lazy" />
+              <div class="ch-story-bars" aria-hidden="true">
+                <span class="is-free"></span>
+                <span class="is-free"></span>
+                <span class="is-free"></span>
+                <span class="is-free"></span>
+                <span class="is-lock"></span>
+              </div>
+            </a>
+
+            <p class="ch-summary">{c.microSummary}</p>
+
+            <a href={`/recursos/${c.id}`} class="ch-cta">
+              <span>Ver tarjetas de {c.tool}</span>
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    kicker="Recursos Beta · Data Academy"
+    title="¿Listo para llevar estos apuntes"
+    accent="a proyectos reales?"
+    text="Aprende Excel, SQL, Power BI y Python en vivo con docentes en ejercicio y construye tu portafolio."
+  />
+</BaseLayout>
+
+<script>
+  const chuletaCards = [...document.querySelectorAll<HTMLElement>("[data-chuleta]")];
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-chuleta-filter]")
+    .forEach((btn, _, all) => {
+      btn.addEventListener("click", () => {
+        all.forEach((b) => b.classList.toggle("on", b === btn));
+        const val = btn.dataset.chuletaFilter!;
+        chuletaCards.forEach((card) => {
+          card.hidden = !(val === "all" || card.dataset.chuleta === val);
+        });
+      });
+    });
+</script>
+
+<style>
+  .rec-main { padding: 36px 0 64px; }
+  .rec-top-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .beta-dot { padding: 2px 7px; border-radius: 999px; background: var(--navy); color: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
+  .rec-top-bar .da-h1 { margin-top: 10px; font-size: clamp(1.85rem, 4vw, 2.7rem); }
+  .rec-filter { flex-wrap: wrap; max-width: 100%; gap: 6px; }
+
+  /* Tarjetas de Chuletas Visuales */
+  .ch-grid { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .ch-card { display: flex; flex-direction: column; gap: 12px; padding: 15px; border-radius: 14px; border: 1px solid #DCE5EE; background: #ffffff; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .ch-card:hover { transform: translateY(-2px); border-color: var(--primary-color); box-shadow: 0 12px 28px -20px rgba(6, 14, 42, 0.25); }
+  .ch-card[hidden] { display: none; }
+  .ch-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ch-card-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ch-card-id img { width: 32px; height: 32px; object-fit: contain; padding: 4px; border-radius: 8px; background: #F8FAFC; border: 1px solid #EDF2F7; flex-shrink: 0; }
+  .ch-card-id h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 15.5px; line-height: 1.15; color: var(--navy); }
+  .ch-card-id span { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+  .ch-preview-pill { flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: #E3F7FB; color: var(--primary-color); }
+
+  .ch-thumb { position: relative; border: 1px solid #E5ECF3; border-radius: 10px; overflow: hidden; padding: 0; background: #F8FAFC; aspect-ratio: 4 / 3; display: block; width: 100%; }
+  .ch-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.35s var(--ease); }
+  .ch-thumb:hover img { transform: scale(1.03); }
+  .ch-story-bars { position: absolute; left: 8px; right: 8px; bottom: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .ch-story-bars span { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.55); }
+  .ch-story-bars span.is-free { background: #38bdf8; }
+  .ch-story-bars span.is-lock { background: #f59e0b; }
+
+  .ch-summary { margin: 0; font-size: 13px; line-height: 1.48; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ch-cta { margin-top: auto; width: 100%; height: 38px; border: 1px solid var(--navy); border-radius: 9px; background: var(--navy); color: #fff; font: 600 13px "Inter", system-ui, sans-serif; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s, border-color 0.2s; }
+  .ch-cta:hover { background: var(--primary-color); border-color: var(--primary-color); }
+
+  @media (max-width: 1040px) {
+    .ch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .rec-main { padding: 24px 0 48px; }
+    .ch-grid { grid-template-columns: 1fr; }
+  }
+</style>

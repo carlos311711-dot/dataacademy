@@ -19,8 +19,8 @@ const count = (a: string) => courses.filter((c) => c.area === a).length;
           Cursos en <span class="da-pill">vivo.</span>
         </h1>
         <p class="da-lead rv" style="--d:.14s">
-          Lleva un curso o varios. En vivo y con
-          docentes que trabajan con datos cada día.
+          Lleva un curso o varios. En vivo y con docentes que trabajan con datos
+          cada día.
         </p>
       </div>
     </div>
@@ -44,7 +44,6 @@ const count = (a: string) => courses.filter((c) => c.area === a).length;
       </span>
     </div>
   </div>
-
 
   <section class="da-sec soft">
     <div class="da-wrap">
@@ -76,10 +75,7 @@ const count = (a: string) => courses.filter((c) => c.area === a).length;
         {courses
           .filter((c) => c.schedule)
           .map((c) => (
-            <div
-              class="date-row"
-              data-area={c.area}
-            >
+            <div class="date-row" data-area={c.area}>
               <div class="date-info">
                 <img class="date-logo" src={c.logo} alt="" loading="lazy" />
                 <div>
