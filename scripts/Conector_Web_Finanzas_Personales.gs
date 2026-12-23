@@ -27,6 +27,9 @@ const CONFIG_WEB_FP = {
   SPREADSHEET_ID: '1-LR7QnMumWxJ3qUMYuTt6V_65GfuCRQVN3J3846ukUA',
   // Carpeta opcional en Drive donde se guardan las copias creadas para clientes
   CARPETA_CLIENTES_ID: '1FYfaNiw2aRRhIle0ZVpOaAkTM_Lpah-1',
+  // Hoja de clientes pagados (Culqi / n8n -> BD_CLIENTE)
+  BD_CLIENTE_SPREADSHEET_ID: '1KHPl6cDxfFcfkWNrWEUYiiGg5l6dI7Qlut4fPhNH-4o',
+  BD_CLIENTE_HOJA: 'BD_CLIENTE',
   HOJA_BD: 'BD',
   HOJA_OPCIONES: 'OPCIONES',
   CLAVE_OPCIONAL: ''
@@ -119,6 +122,54 @@ function aplicarFormulasBDWeb_(sh, filaInicio, numFilas) {
     ]);
   }
   sh.getRange(filaInicio, 10, numFilas, 4).setFormulasR1C1(formulas);
+}
+
+/**
+ * Verifica si un correo existe en BD_CLIENTE (clientes que pagaron).
+ */
+function verificarClientePagado_(email) {
+  const correo = limpiarTexto_(email, '').toLowerCase();
+  if (!correo || correo.indexOf('@') === -1) {
+    return { ok: true, autorizado: false, error: 'Ingresa un correo Gmail válido.' };
+  }
+
+  const ss = SpreadsheetApp.openById(CONFIG_WEB_FP.BD_CLIENTE_SPREADSHEET_ID);
+  const sh = ss.getSheetByName(CONFIG_WEB_FP.BD_CLIENTE_HOJA) || ss.getSheets()[0];
+  if (!sh || sh.getLastRow() < 2) {
+    return { ok: true, autorizado: false, email: correo };
+  }
+
+  const vals = sh.getDataRange().getValues();
+  const headers = vals[0].map(function (h) { return String(h || '').trim().toUpperCase(); });
+  let colCorreo = headers.indexOf('CORREO');
+  if (colCorreo === -1) colCorreo = headers.indexOf('EMAIL');
+  let colNombre = headers.indexOf('NOMBRE');
+
+  for (let i = 1; i < vals.length; i++) {
+    const row = vals[i];
+    let encontrado = false;
+    if (colCorreo !== -1) {
+      encontrado = String(row[colCorreo] || '').trim().toLowerCase() === correo;
+    } else {
+      for (let c = 0; c < row.length; c++) {
+        if (String(row[c] || '').trim().toLowerCase() === correo) {
+          encontrado = true;
+          break;
+        }
+      }
+    }
+    if (encontrado) {
+      const nombre = colNombre !== -1 ? limpiarTexto_(row[colNombre], '') : '';
+      return {
+        ok: true,
+        autorizado: true,
+        email: correo,
+        nombre: nombre || correo.split('@')[0]
+      };
+    }
+  }
+
+  return { ok: true, autorizado: false, email: correo };
 }
 
 /**
@@ -313,6 +364,9 @@ function doGet(e) {
     const action = (p.action || 'ping').toLowerCase();
     const sheetId = p.sheetId || p.sheetUrl || '';
 
+    if (action === 'verificar_cliente') {
+      return responderJson_(verificarClientePagado_(p.email || p.correo), cb);
+    }
     if (action === 'crear_copia') {
       return responderJson_(crearCopiaParaCliente_(p.nombre, p.email), cb);
     }
@@ -358,6 +412,9 @@ function doPost(e) {
     const action = String(data.action || 'guardar').toLowerCase();
     const sheetId = data.sheetId || data.sheetUrl || '';
 
+    if (action === 'verificar_cliente') {
+      return responderJson_(verificarClientePagado_(data.email || data.correo));
+    }
     if (action === 'crear_copia') {
       return responderJson_(crearCopiaParaCliente_(data.nombre, data.email));
     }
