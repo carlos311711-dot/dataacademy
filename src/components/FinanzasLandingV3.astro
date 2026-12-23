@@ -9,7 +9,7 @@ const PRECIO_REGULAR_PEN = 100.00;
 const WHATSAPP_SOPORTE = 'https://wa.me/51986575257?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Plantilla%20de%20Finanzas%20Personales%20V3';
 
 // Video promocional oficial en TikTok (@medicenjhon0)
-const TIKTOK_VIDEO_ID = '7557783764978388245';
+const TIKTOK_VIDEO_ID = '7589111308054711570';
 const TIKTOK_VIDEO_URL = `https://www.tiktok.com/@medicenjhon0/video/${TIKTOK_VIDEO_ID}`;
 
 // Plantilla COMPLETA limpia + Conector Apps Script v2
@@ -167,9 +167,9 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
           </div>
         </div>
 
-        <!-- Columna derecha: Video Promocional de TikTok -->
+        <!-- Columna derecha: Video Promocional de TikTok (Player v1 100% responsivo) -->
         <div class="lg:col-span-5 flex flex-col items-center">
-          <div class="w-full max-w-[340px] rounded-3xl bg-dk-card border border-white/15 p-2.5 shadow-2xl shadow-black/60">
+          <div class="w-full max-w-[360px] rounded-3xl bg-dk-card border border-white/15 p-2.5 shadow-2xl shadow-black/60">
             <div class="flex items-center justify-between px-2 pb-2 text-[11px] text-dk-muted">
               <span class="font-bold text-white flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-dk-emerald animate-pulse"></span>
@@ -181,12 +181,11 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
             </div>
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-white/10">
               <iframe
-                src={`https://www.tiktok.com/embed/v2/${TIKTOK_VIDEO_ID}`}
+                src={`https://www.tiktok.com/player/v1/${TIKTOK_VIDEO_ID}?music_info=0&description=0&rel=0`}
                 title="Video promocional Finanzas Personales V3"
-                class="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                class="absolute inset-0 w-full h-full border-0"
+                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                 allowfullscreen
-                loading="lazy"
               ></iframe>
             </div>
           </div>
