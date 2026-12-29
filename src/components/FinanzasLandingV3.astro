@@ -435,311 +435,24 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
   </div>
 
   <!-- =================================================================== -->
-  <!-- VISTA 2: DEMO INTERACTIVO OSCURO — SOLO FINANZAS PERSONALES         -->
+  <!-- VISTA 2: DEMO INTERACTIVO V3 (MISMO DISEÑO FINAL EN VIVO)           -->
   <!-- =================================================================== -->
-  <div id="view-demo" class="hidden min-h-screen pb-24">
-    <div class="bg-[#10B981] text-[#052E16] text-center text-[11px] py-2 px-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-bold">
-      <span>🧪 <b>Demo Interactivo Finanzas Personales V3</b> · 100% usable aquí en tu navegador (se guarda automáticamente)</span>
-      <button type="button" onclick="salirDemo()" class="underline font-extrabold">← Volver a la landing</button>
+  <div id="view-demo" class="hidden fixed inset-0 z-40 flex flex-col bg-[#F5F7FA]">
+    <div class="bg-[#10B981] text-[#052E16] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0 shadow-sm">
+      <button type="button" onclick="salirDemo()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#052E16]/10 hover:bg-[#052E16]/20 text-[11px] sm:text-xs font-extrabold transition shrink-0">
+        ← Volver
+      </button>
+      <span class="text-[11px] sm:text-xs font-extrabold truncate text-center">🧪 Demo en vivo · Finanzas Personales V3</span>
+      <button type="button" onclick="abrirModalCulqi()" class="px-3 sm:px-4 py-1.5 rounded-full bg-[#052E16] text-white text-[11px] sm:text-xs font-extrabold hover:opacity-90 transition whitespace-nowrap shrink-0">
+        Obtener · S/ {PRECIO_PEN.toFixed(2)} →
+      </button>
     </div>
-
-    <header class="sticky top-0 z-30 glass-dark border-b border-white/10">
-      <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div class="flex items-center justify-between sm:justify-start gap-2">
-          <span class="px-3 py-1 rounded-full bg-dk-emeraldSoft text-dk-emerald text-xs font-extrabold">👤 Personal V3 · Demo</span>
-          <button type="button" onclick="resetearDemo()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/5 border border-white/10 text-dk-muted hover:text-white transition">
-            ↺ Reiniciar demo
-          </button>
-        </div>
-
-        <nav class="grid grid-cols-5 sm:flex items-center gap-1">
-          <button type="button" onclick="setDemoTab('mes')" id="dtab-mes" class="demo-tab-btn active px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition text-center">Este mes</button>
-          <button type="button" onclick="setDemoTab('registrar')" id="dtab-registrar" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Registrar</button>
-          <button type="button" onclick="setDemoTab('metas')" id="dtab-metas" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Metas</button>
-          <button type="button" onclick="setDemoTab('historial')" id="dtab-historial" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Historial</button>
-          <button type="button" onclick="setDemoTab('tarjetas')" id="dtab-tarjetas" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Tarjetas</button>
-        </nav>
-      </div>
-    </header>
-
-    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
-      <!-- TAB 1: ESTE MES -->
-      <section id="panel-mes" class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="bg-dk-card rounded-2xl border border-white/10 p-4">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-dk-muted">Ingresos</div>
-            <div id="kpi-ing" class="text-lg font-extrabold text-dk-emerald num mt-0.5">S/ 4,500</div>
-          </div>
-          <div class="bg-dk-card rounded-2xl border border-white/10 p-4">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-dk-muted">Gastos</div>
-            <div id="kpi-gas" class="text-lg font-extrabold text-dk-rose num mt-0.5">S/ 2,350</div>
-          </div>
-          <div class="bg-dk-card rounded-2xl border border-white/10 p-4">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-dk-muted">Ahorro</div>
-            <div id="kpi-aho" class="text-lg font-extrabold text-dk-sky num mt-0.5">S/ 900</div>
-          </div>
-          <div class="bg-dk-card rounded-2xl border border-white/10 p-4">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-dk-muted">Libre</div>
-            <div id="kpi-lib" class="text-lg font-extrabold text-white num mt-0.5">S/ 1,250</div>
-          </div>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-4 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-white" id="lbl-ahorro-pct">Ahorras el 20.0% de tus ingresos</span>
-            <span class="text-[11px] text-dk-muted">Meta saludable: 15% – 20%</span>
-          </div>
-          <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
-            <div id="bar-ahorro" class="h-full rounded-full bg-dk-emerald transition-all duration-300" style="width: 20%"></div>
-          </div>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
-          <h3 class="font-extrabold text-sm text-white">1. Tus ingresos del mes</h3>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div class="p-3 rounded-xl bg-dk-bg border border-white/10 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-dk-muted">Sueldo / principal</span>
-              <div class="flex items-center gap-1">
-                <span class="text-xs text-dk-muted">S/</span>
-                <input type="number" id="in-ing-principal" value="3800" oninput="recalcDemo()" class="w-24 text-right font-bold text-sm bg-dk-card2 text-white border border-white/15 rounded-lg px-2 py-1 num" />
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-dk-bg border border-white/10 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-dk-muted">Extra / freelo</span>
-              <div class="flex items-center gap-1">
-                <span class="text-xs text-dk-muted">S/</span>
-                <input type="number" id="in-ing-extra" value="700" oninput="recalcDemo()" class="w-24 text-right font-bold text-sm bg-dk-card2 text-white border border-white/15 rounded-lg px-2 py-1 num" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-sm text-white">2. Tus gastos mensuales</h3>
-            <button type="button" onclick="agregarGastoDemo()" class="text-xs font-bold text-dk-emerald hover:underline">+ Agregar gasto</button>
-          </div>
-          <div id="lista-gastos-demo" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
-          <h3 class="font-extrabold text-sm text-white">3. Tu ahorro e inversión</h3>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div class="p-3 rounded-xl bg-dk-bg border border-white/10 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-dk-muted">Fondo de emergencia</span>
-              <div class="flex items-center gap-1">
-                <span class="text-xs text-dk-muted">S/</span>
-                <input type="number" id="in-aho-emerg" value="500" oninput="recalcDemo()" class="w-24 text-right font-bold text-sm bg-dk-card2 text-white border border-white/15 rounded-lg px-2 py-1 num" />
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-dk-bg border border-white/10 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-dk-muted">Meta personal / inversión</span>
-              <div class="flex items-center gap-1">
-                <span class="text-xs text-dk-muted">S/</span>
-                <input type="number" id="in-aho-meta" value="400" oninput="recalcDemo()" class="w-24 text-right font-bold text-sm bg-dk-card2 text-white border border-white/15 rounded-lg px-2 py-1 num" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
-          <h3 class="font-extrabold text-sm text-white">4. Diagnóstico del mes</h3>
-          <p id="diag-personal-txt" class="text-xs text-dk-muted leading-relaxed"></p>
-        </div>
-      </section>
-
-      <!-- TAB 2: REGISTRAR MOVIMIENTO (100% LOCAL EN DEMO) -->
-      <section id="panel-registrar" class="hidden space-y-4">
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="font-extrabold text-base text-white">Registrar movimiento</h3>
-              <p class="text-xs text-dk-muted">Agrega un ingreso o gasto y mira cómo se actualizan al instante tus indicadores, metas e historial.</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-dk-muted">Modo local · sin Sheets</span>
-          </div>
-
-          <!-- Simulación rápida 1 clic -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-bold text-dk-muted mr-1">Prueba rápida:</span>
-            <button type="button" onclick="simularMovimientoDemo('EGRESO', 25, 'Almuerzo rápido', 'GASTOS_PERSONALES', 'YAPE')" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-white hover:border-dk-emerald/60 transition">⚡ Yape S/ 25</button>
-            <button type="button" onclick="simularMovimientoDemo('EGRESO', 65, 'Cena con amigos', 'DIVERSIÓN', 'BBVA/PLIN')" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-white hover:border-dk-emerald/60 transition">⚡ Plin S/ 65</button>
-            <button type="button" onclick="simularMovimientoDemo('EGRESO', 120, 'Compras supermercado', 'GASTOS_FIJOS', 'TC INTERBANK')" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-white hover:border-dk-emerald/60 transition">⚡ TC Interbank S/ 120</button>
-            <button type="button" onclick="simularMovimientoDemo('INGRESO', 300, 'Ingreso extra', 'SUELDO', 'BBVA/PLIN')" class="px-2.5 py-1 rounded-full bg-dk-emeraldSoft border border-dk-emerald/30 text-[11px] font-bold text-dk-emerald hover:brightness-110 transition">⚡ Ingreso +S/ 300</button>
-          </div>
-
-          <form id="form-mov-sheet" onsubmit="guardarMovimientoIndividual(event)" class="space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-              <label class="block text-xs">
-                <span class="font-bold text-dk-muted">Tipo</span>
-                <select id="mov-tipo" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/15 bg-dk-card2 text-white font-semibold">
-                  <option value="EGRESO">Egreso (Gasto)</option>
-                  <option value="INGRESO">Ingreso</option>
-                </select>
-              </label>
-              <label class="block text-xs">
-                <span class="font-bold text-dk-muted">Monto (S/)</span>
-                <input type="number" step="0.01" min="0.01" id="mov-monto" required placeholder="45.50" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/15 bg-dk-card2 text-white font-bold num" />
-              </label>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <label class="block text-xs">
-                <span class="font-bold text-dk-muted">Descripción</span>
-                <input type="text" id="mov-desc" required placeholder="Ej. Almuerzo, Yapeo..." class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/15 bg-dk-card2 text-white font-semibold" />
-              </label>
-              <label class="block text-xs">
-                <span class="font-bold text-dk-muted">Fecha</span>
-                <input type="date" id="mov-fecha" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/15 bg-dk-card2 text-white font-semibold" />
-              </label>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <label class="block text-xs">
-                <span class="font-bold text-dk-muted">Categoría</span>
-                <select id="mov-cat" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/15 bg-dk-card2 text-white font-semibold">
-                  <option value="GASTOS_FIJOS">GASTOS_FIJOS</option>
-                  <option value="GASTOS_PERSONALES">GASTOS_PERSONALES</option>
-                  <option value="DIVERSIÓN">DIVERSIÓN</option>
-                  <option value="EDUCACIÓN">EDUCACIÓN</option>
-                  <option value="AHORRA">AHORRA</option>
-                  <option value="INVERSION">INVERSION</option>
-                  <option value="SUELDO">SUELDO</option>
-                </select>
-              </label>
-              <label class="block text-xs">
-                <span class="font-bold text-dk-muted">Cuenta</span>
-                <select id="mov-cuenta" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/15 bg-dk-card2 text-white font-semibold">
-                  <option value="YAPE">YAPE</option>
-                  <option value="BBVA/PLIN">BBVA/PLIN</option>
-                  <option value="TC INTERBANK">TC INTERBANK</option>
-                  <option value="TC BBVA">TC BBVA</option>
-                  <option value="EFECTIVO">EFECTIVO</option>
-                </select>
-              </label>
-            </div>
-            <button type="submit" id="btn-guardar-mov" class="w-full py-3.5 rounded-2xl bg-dk-emerald text-[#052E16] font-extrabold text-sm hover:brightness-110 transition">
-              💾 Guardar movimiento en la demo
-            </button>
-            <p id="mov-status-msg" class="text-xs font-semibold hidden"></p>
-          </form>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-extrabold text-sm text-white">Últimos movimientos registrados</h4>
-            <button type="button" onclick="setDemoTab('mes')" class="text-xs font-bold text-dk-emerald hover:underline">Ver resumen →</button>
-          </div>
-          <div id="lista-movs-recientes" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: METAS -->
-      <section id="panel-metas" class="hidden space-y-4">
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="font-extrabold text-base text-white">Fondo de emergencia</h3>
-              <p class="text-xs text-dk-muted">Aporte mensual: <b id="meta-m1-aporte" class="text-white num">S/ 500</b></p>
-            </div>
-            <span id="meta-m1-pct" class="px-2.5 py-1 rounded-full bg-dk-emeraldSoft text-dk-emerald text-xs font-extrabold num">30%</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <label class="block"><span class="text-dk-muted font-semibold">Meta objetivo (S/)</span><input type="number" id="meta-m1-obj" value="10000" oninput="recalcDemo()" class="mt-1 w-full px-3 py-2 rounded-xl border border-white/15 bg-dk-card2 text-white font-bold num" /></label>
-            <label class="block"><span class="text-dk-muted font-semibold">Ya ahorrado (S/)</span><input type="number" id="meta-m1-tiene" value="3000" oninput="recalcDemo()" class="mt-1 w-full px-3 py-2 rounded-xl border border-white/15 bg-dk-card2 text-white font-bold num" /></label>
-          </div>
-          <div id="meta-m1-blocks" class="grid grid-cols-12 gap-1"></div>
-          <p id="meta-m1-fecha" class="text-xs font-semibold text-dk-emerald"></p>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="font-extrabold text-base text-white">Meta personal / viaje</h3>
-              <p class="text-xs text-dk-muted">Aporte mensual: <b id="meta-m2-aporte" class="text-white num">S/ 400</b></p>
-            </div>
-            <span id="meta-m2-pct" class="px-2.5 py-1 rounded-full bg-dk-emeraldSoft text-dk-emerald text-xs font-extrabold num">40%</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <label class="block"><span class="text-dk-muted font-semibold">Meta objetivo (S/)</span><input type="number" id="meta-m2-obj" value="6000" oninput="recalcDemo()" class="mt-1 w-full px-3 py-2 rounded-xl border border-white/15 bg-dk-card2 text-white font-bold num" /></label>
-            <label class="block"><span class="text-dk-muted font-semibold">Ya ahorrado (S/)</span><input type="number" id="meta-m2-tiene" value="2400" oninput="recalcDemo()" class="mt-1 w-full px-3 py-2 rounded-xl border border-white/15 bg-dk-card2 text-white font-bold num" /></label>
-          </div>
-          <div id="meta-m2-blocks" class="grid grid-cols-12 gap-1"></div>
-          <p id="meta-m2-fecha" class="text-xs font-semibold text-dk-emerald"></p>
-        </div>
-      </section>
-
-      <!-- TAB 4: HISTORIAL -->
-      <section id="panel-historial" class="hidden space-y-4">
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-base text-white">Tus movimientos registrados</h3>
-            <button type="button" onclick="setDemoTab('registrar')" class="text-xs font-bold text-dk-emerald hover:underline">+ Nuevo movimiento</button>
-          </div>
-          <div id="lista-movs-historial" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-4">
-          <h3 class="font-extrabold text-base text-white">Evolución del trimestre</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="text-[10px] uppercase text-dk-muted border-b border-white/10">
-                <tr>
-                  <th class="py-2">Mes</th>
-                  <th class="py-2 text-right">Ingresos</th>
-                  <th class="py-2 text-right">Gastos</th>
-                  <th class="py-2 text-right">Ahorro</th>
-                  <th class="py-2 text-right">Libre</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-white/10 num">
-                <tr><td class="py-2.5 font-bold text-white">Hace 2 meses</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,610</td><td class="text-right text-dk-emerald font-bold">S/ 630</td><td class="text-right">S/ 1,260</td></tr>
-                <tr><td class="py-2.5 font-bold text-white">Mes pasado</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,420</td><td class="text-right text-dk-emerald font-bold">S/ 765</td><td class="text-right">S/ 1,315</td></tr>
-                <tr class="bg-white/[0.03]"><td class="py-2.5 font-bold text-dk-emerald">Este mes (en vivo)</td><td id="hist-ing" class="text-right font-bold">S/ 4,500</td><td id="hist-gas" class="text-right text-dk-rose font-bold">S/ 2,350</td><td id="hist-aho" class="text-right text-dk-emerald font-bold">S/ 900</td><td id="hist-lib" class="text-right font-bold">S/ 1,250</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 5: TARJETAS -->
-      <section id="panel-tarjetas" class="hidden space-y-4">
-        <div class="bg-dk-emeraldSoft rounded-2xl border border-dk-emerald/30 p-5 flex items-center justify-between gap-4">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-dk-emerald">Mejor tarjeta para comprar hoy</div>
-            <div class="text-xl font-extrabold text-white mt-0.5">TC INTERBANK</div>
-            <p class="text-xs text-dk-muted mt-1">Te da <b class="text-white">47 días sin intereses</b> hasta tu fecha de pago (21 del mes siguiente).</p>
-          </div>
-          <div class="text-3xl">💳</div>
-        </div>
-      </section>
-    </main>
-
-    <div class="fixed bottom-0 inset-x-0 z-30 glass-dark border-t border-white/10 pt-2 px-4 safe-bottom">
-      <div class="max-w-3xl mx-auto grid grid-cols-3 items-center gap-2">
-        <div class="flex justify-start">
-          <button type="button" onclick="salirDemo()" class="text-xs font-bold text-dk-muted hover:text-white transition">← Volver</button>
-        </div>
-
-        <div class="flex flex-col items-center -mt-6">
-          <button
-            type="button"
-            onclick="setDemoTab('registrar'); setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); const el = document.getElementById('mov-monto'); if (el) el.focus(); }, 60);"
-            aria-label="Registrar nuevo movimiento en demo"
-            class="w-14 h-14 rounded-full bg-dk-emerald text-[#052E16] shadow-xl shadow-emerald-500/35 border-4 border-[#0B0E14] hover:brightness-110 active:scale-95 transition flex items-center justify-center"
-          >
-            <svg class="w-7 h-7 block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-          <span class="text-[10px] font-bold text-dk-emerald mt-0.5">Nuevo</span>
-        </div>
-
-        <div class="flex justify-end">
-          <button type="button" onclick="abrirModalCulqi()" class="px-3.5 sm:px-5 py-2.5 rounded-full bg-dk-emerald text-[#052E16] text-[11px] sm:text-xs font-extrabold hover:brightness-110 transition whitespace-nowrap">
-            Obtener · S/ {PRECIO_PEN.toFixed(2)} →
-          </button>
-        </div>
-      </div>
-    </div>
+    <iframe
+      id="iframe-demo-v3"
+      data-src="/finanzas-personales-acceso"
+      class="w-full flex-1 border-0 bg-[#F5F7FA]"
+      title="Demo Interactivo Finanzas Personales V3"
+    ></iframe>
   </div>
 
   <!-- =================================================================== -->
@@ -910,23 +623,22 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
       recalcDemo();
     }
 
-    function entrarDemo(tab) {
+    function entrarDemo() {
       document.getElementById('view-landing').classList.add('hidden');
-      document.getElementById('view-demo').classList.remove('hidden');
+      const vd = document.getElementById('view-demo');
+      vd.classList.remove('hidden');
+      const ifr = document.getElementById('iframe-demo-v3');
+      if (ifr && !ifr.getAttribute('src')) {
+        ifr.setAttribute('src', ifr.dataset.src || '/finanzas-personales-acceso');
+      }
+      document.body.style.overflow = 'hidden';
       window.scrollTo({ top: 0, behavior: 'instant' });
-      const f = document.getElementById('mov-fecha');
-      if (f && !f.value) f.value = hoyISO();
-      cargarEstadoDemo();
-      window.gastosDemo = gastosDemo;
-      renderGastosDemo();
-      renderMovsDemo();
-      recalcDemo();
-      setDemoTab(tab || 'mes');
     }
 
     function salirDemo() {
       document.getElementById('view-demo').classList.add('hidden');
       document.getElementById('view-landing').classList.remove('hidden');
+      document.body.style.overflow = '';
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
