@@ -6,7 +6,7 @@ import { CHULETAS } from "../data/recursos";
 
 <BaseLayout
   title="Recursos y Apuntes Visuales | Data Academy"
-  description="Revisa gratis las 3 primeras tarjetas de nuestros apuntes visuales de SQL, Power BI, Excel y Python."
+  description="Revisa gratis las 4 primeras tarjetas de nuestros apuntes visuales de SQL, Power BI, Excel y Python, y practica en el Laboratorio SQL Interactivo."
 >
   <!-- Encabezado único compacto + tarjetas de chuletas -->
   <section id="apuntes" class="da-hero-light rec-main">
@@ -23,11 +23,11 @@ import { CHULETAS } from "../data/recursos";
         </div>
 
         <div class="da-pills rec-filter" role="tablist" aria-label="Filtrar guías por herramienta">
-          <button type="button" class="on" data-chuleta-filter="all">
+          <button type="button" role="tab" aria-selected="true" class="on" data-chuleta-filter="all">
             Todas <small>{CHULETAS.length}</small>
           </button>
           {CHULETAS.map((c) => (
-            <button type="button" data-chuleta-filter={c.id}>
+            <button type="button" role="tab" aria-selected="false" data-chuleta-filter={c.id}>
               {c.tool}
             </button>
           ))}
@@ -77,6 +77,24 @@ import { CHULETAS } from "../data/recursos";
           </article>
         ))}
       </div>
+
+      <!-- Acceso destacado al Laboratorio Interactivo de SQL (Web Learning) -->
+      <div class="lab-banner rv" style="--d:.16s">
+        <div class="lab-banner-left">
+          <span class="lab-banner-pill">
+            <i class="fas fa-terminal" aria-hidden="true"></i>
+            WEB LEARNING · INTERACTIVO
+          </span>
+          <h2>Laboratorio SQL paso a paso</h2>
+          <p>
+            Observa cómo ejecuta el motor SQL cada cláusula (<code>FROM → WHERE → GROUP BY → JOIN → CTE</code>) con tablas reales de Retail y Banca, inspector de filas y mini-quiz.
+          </p>
+        </div>
+        <a href="/sql-interactivo" class="lab-banner-cta">
+          <span>Abrir Laboratorio SQL</span>
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -94,7 +112,11 @@ import { CHULETAS } from "../data/recursos";
     .querySelectorAll<HTMLButtonElement>("[data-chuleta-filter]")
     .forEach((btn, _, all) => {
       btn.addEventListener("click", () => {
-        all.forEach((b) => b.classList.toggle("on", b === btn));
+        all.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("on", active);
+          b.setAttribute("aria-selected", String(active));
+        });
         const val = btn.dataset.chuletaFilter!;
         chuletaCards.forEach((card) => {
           card.hidden = !(val === "all" || card.dataset.chuleta === val);
@@ -133,6 +155,73 @@ import { CHULETAS } from "../data/recursos";
   .ch-summary { margin: 0; font-size: 13px; line-height: 1.48; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ch-cta { margin-top: auto; width: 100%; height: 38px; border: 1px solid var(--navy); border-radius: 9px; background: var(--navy); color: #fff; font: 600 13px "Inter", system-ui, sans-serif; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s, border-color 0.2s; }
   .ch-cta:hover { background: var(--primary-color); border-color: var(--primary-color); }
+
+  /* Banner Laboratorio SQL Interactivo */
+  .lab-banner {
+    margin-top: 28px;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #060e2a 0%, #0d214f 100%);
+    color: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow: 0 18px 40px -26px rgba(6, 14, 42, 0.55);
+  }
+  .lab-banner-left { max-width: 660px; }
+  .lab-banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .lab-banner h2 {
+    margin: 10px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+    color: #fff;
+  }
+  .lab-banner p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(226, 232, 240, 0.88);
+  }
+  .lab-banner code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #7dd3fc;
+  }
+  .lab-banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    color: #fff;
+    font: 700 13.5px "Inter", system-ui, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.8);
+    transition: transform 0.18s ease, filter 0.18s ease;
+  }
+  .lab-banner-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
   @media (max-width: 1040px) {
     .ch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

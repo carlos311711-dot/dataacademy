@@ -100,7 +100,11 @@ const pages = [
 
           <!-- Vista libre (Tarjetas 1 a 4) -->
           <div class="chp-slide" id="chp-free-slide">
-            <img id="chp-img" src={pages[0].img} alt={pages[0].title} />
+            <img id="chp-img" src={pages[0].img} alt={pages[0].title} title="Haz clic para ampliar o reducir" />
+            <button type="button" class="chp-zoom-btn" id="chp-zoom-btn" aria-pressed="false" title="Ampliar tarjeta para leer mejor">
+              <i class="fas fa-magnifying-glass-plus" aria-hidden="true"></i>
+              <span>Ampliar</span>
+            </button>
           </div>
 
           <!-- Vista borrosa bloqueada (Tarjeta 5) -->
@@ -145,6 +149,23 @@ const pages = [
           </button>
         </div>
       </div>
+
+      <!-- Enlaces rápidos a las otras chuletas y al Laboratorio SQL -->
+      <div class="chp-more">
+        <span class="chp-more-lbl">Explora también:</span>
+        <div class="chp-more-links">
+          {CHULETAS.filter((c) => c.id !== chuleta.id).map((c) => (
+            <a href={`/recursos/${c.id}`} class="chp-more-pill">
+              <img src={c.logo} alt="" loading="lazy" />
+              <span>{c.title}</span>
+            </a>
+          ))}
+          <a href="/sql-interactivo" class="chp-more-pill is-lab">
+            <i class="fas fa-terminal" aria-hidden="true"></i>
+            <span>Laboratorio SQL Interactivo</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -187,11 +208,29 @@ const pages = [
     const arrowNext = document.getElementById("chp-arrow-next") as HTMLButtonElement;
     const btnUnlock = document.getElementById("chp-unlock-btn") as HTMLButtonElement;
     const btnBackCard = document.getElementById("chp-back-card") as HTMLButtonElement;
+    const btnZoom = document.getElementById("chp-zoom-btn") as HTMLButtonElement;
 
     const dots = [...document.querySelectorAll<HTMLButtonElement>("[data-go]")];
     const segs = [...document.querySelectorAll<HTMLElement>("[data-seg]")];
 
     let cur = 0;
+    let isZoomed = false;
+
+    // Precargar las 5 imágenes en segundo plano para transición sin parpadeo
+    pages.forEach((p) => {
+      const preload = new Image();
+      preload.src = p.img;
+    });
+
+    function setZoom(next: boolean) {
+      isZoomed = next;
+      elFreeSlide.classList.toggle("is-zoomed", isZoomed);
+      btnZoom.setAttribute("aria-pressed", String(isZoomed));
+      const ico = btnZoom.querySelector("i");
+      const lbl = btnZoom.querySelector("span");
+      if (ico) ico.className = isZoomed ? "fas fa-magnifying-glass-minus" : "fas fa-magnifying-glass-plus";
+      if (lbl) lbl.textContent = isZoomed ? "Ajustar" : "Ampliar";
+    }
 
     function openLeadModal() {
       (window as any).openResourceLeadModal?.({
@@ -224,16 +263,21 @@ const pages = [
       arrowPrev.disabled = cur === 0;
 
       if (p.locked) {
+        setZoom(false);
         elFreeSlide.hidden = true;
         elLockedSlide.hidden = false;
         elBlurImg.src = p.img;
         elNextLabel.textContent = "Dejar mis datos 🔒";
         arrowNext.disabled = true;
       } else {
+        setZoom(false);
         elLockedSlide.hidden = true;
         elFreeSlide.hidden = false;
+        elImg.classList.remove("is-fade");
+        void elImg.offsetWidth;
         elImg.src = p.img;
         elImg.alt = p.title;
+        elImg.classList.add("is-fade");
         const nextIsLocked = pages[cur + 1]?.locked;
         elNextLabel.textContent = nextIsLocked ? "Siguiente tarjeta 🔒" : "Siguiente tarjeta";
         arrowNext.disabled = false;
@@ -274,6 +318,8 @@ const pages = [
       cur = Math.max(0, pages.length - 2);
       render();
     });
+    btnZoom.addEventListener("click", () => setZoom(!isZoomed));
+    elImg.addEventListener("click", () => setZoom(!isZoomed));
 
     // Teclado ← / →
     window.addEventListener("keydown", (e) => {
@@ -338,7 +384,63 @@ const pages = [
   .chp-stage { position: relative; border-radius: 14px; border: 1px solid #E5ECF3; background: #F8FAFC; overflow: hidden; display: grid; place-items: center; min-height: 460px; }
   .chp-slide { width: 100%; display: grid; place-items: center; position: relative; }
   .chp-slide[hidden] { display: none; }
-  .chp-slide img { display: block; width: 100%; max-height: 76vh; object-fit: contain; background: #fff; }
+  .chp-slide img { display: block; width: 100%; max-height: 76vh; object-fit: contain; background: #fff; cursor: zoom-in; }
+  .chp-slide img.is-fade { animation: chp-fade-in 0.22s ease; }
+  @keyframes chp-fade-in { from { opacity: 0.35; transform: scale(0.992); } to { opacity: 1; transform: scale(1); } }
+  .chp-slide.is-zoomed { overflow: auto; max-height: 78vh; align-items: start; justify-items: start; }
+  .chp-slide.is-zoomed img { width: 155%; max-width: none; max-height: none; cursor: zoom-out; }
+  .chp-zoom-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(6, 14, 42, 0.78);
+    color: #fff;
+    font: 600 12px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.16s ease;
+  }
+  .chp-zoom-btn:hover { background: var(--primary-color); }
+
+  /* Enlaces rápidos a otras chuletas */
+  .chp-more {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  .chp-more-lbl { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .chp-more-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chp-more-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #d5e0ec;
+    background: #fff;
+    color: var(--navy);
+    font: 600 12.5px "Inter", system-ui, sans-serif;
+    text-decoration: none;
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+  .chp-more-pill img { width: 16px; height: 16px; object-fit: contain; }
+  .chp-more-pill:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .chp-more-pill.is-lab { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chp-more-pill.is-lab:hover { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
 
   .chp-side-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(6, 14, 42, 0.78); color: #fff; font-size: 15px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); transition: background 0.18s ease, transform 0.18s ease; }
   .chp-side-arrow:hover:not(:disabled) { background: var(--primary-color); transform: translateY(-50%) scale(1.06); }
