@@ -1,0 +1,51 @@
+---
+// ponytail: decoración de Año Nuevo de /ruta-analista. Para quitarla: borrar este archivo, su uso en la página y public/img/fuegos-artificiales.svg
+const colors = ["#F5C542", "#FFE08A", "#5DD8E8", "#1E52C0", "#00A3C8"];
+// Duración + retraso ≤ 5 s: cae una sola vez, así no necesita botón de pausa (WCAG 2.2.2)
+const confetti = Array.from({ length: 48 }, (_, i) =>
+  `left:${(i * 61.8) % 100}%;background:${colors[i % colors.length]};--x:${((i * 37) % 160) - 80}px;--r:${360 + ((i * 97) % 540)}deg;animation-duration:${2.6 + ((i * 7) % 13) / 10}s;animation-delay:${((i * 5) % 11) / 10}s`
+);
+---
+<div class="ny-bar"><span aria-hidden="true">🎆</span> <b>Año Nuevo, nueva carrera.</b> Empieza el 2027 como Data Analyst <span aria-hidden="true">🥂</span></div>
+<div class="ny-confetti" aria-hidden="true">{confetti.map((s) => <i style={s}></i>)}</div>
+
+<style>
+  .ny-bar { padding: 9px 20px; text-align: center; font-size: 13.5px; line-height: 1.5; color: #3A2900; background: linear-gradient(90deg, #F5C542, #FFE9AE 50%, #F5C542); }
+  .ny-confetti { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ny-confetti { display: block; position: fixed; inset: 0; z-index: 35; overflow: hidden; pointer-events: none; }
+    .ny-confetti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; animation: ny-fall 3s cubic-bezier(.3, .2, .7, 1) both; }
+    .ny-confetti i:nth-child(3n) { width: 9px; height: 9px; border-radius: 50%; }
+  }
+  @keyframes ny-fall { 75% { opacity: 1; } to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: 0; } }
+</style>
+
+<style is:global>
+  /* :root body = gana a los estilos con scope de cada componente */
+  :root body { --ny: url("/img/fuegos-artificiales.svg"); --gold: #F5C542; }
+  :root body .da-header { border-bottom: 2px solid var(--gold); }
+
+  /* Secciones claras: fuegos tenues en esquinas alternas */
+  :root body .da-hero-light::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .4; background: var(--ny) -130px -110px / 380px no-repeat, var(--ny) 52% 30px / 190px no-repeat, var(--ny) calc(100% + 120px) 60% / 420px no-repeat; }
+  :root body .da-hero-light > .da-wrap { z-index: 1; }
+  :root body .da-sec:not(.dark) { background-image: linear-gradient(rgb(255 255 255 / .68), rgb(255 255 255 / .68)), var(--ny); background-size: auto, 380px; background-repeat: repeat, no-repeat; background-position: 0 0, calc(100% + 140px) -90px; }
+  :root body .da-sec.soft:not(.dark) { background-image: linear-gradient(rgb(242 247 251 / .68), rgb(242 247 251 / .68)), var(--ny); background-position: 0 0, -150px -90px; }
+  :root body .da-sec:not(.dark) .da-kicker, :root body .da-hero-light .da-kicker { color: #8A6100; }
+
+  /* Secciones oscuras: cielo de medianoche */
+  :root body .da-sec.dark, :root body .cta { background: var(--ny) calc(100% + 60px) -70px / 400px no-repeat, var(--ny) -90px calc(100% + 90px) / 340px no-repeat, radial-gradient(700px 420px at 90% 0%, rgb(245 197 66 / .22), transparent 60%), radial-gradient(700px 420px at 5% 100%, rgb(30 82 192 / .4), transparent 60%), var(--navy); }
+  :root body .da-sec.dark .da-pill, :root body .da-sec.dark .da-kicker, :root body .cta .da-kicker, :root body .cta h2 span { color: var(--gold); }
+
+  /* Tarjetas de precio */
+  :root body .offer { border-color: var(--gold); box-shadow: 0 40px 80px -40px rgb(6 14 42 / .45), 0 0 0 4px rgb(245 197 66 / .2); }
+  :root body .offer-top { background: linear-gradient(rgb(6 14 42 / .6), rgb(6 14 42 / .6)), var(--ny) calc(100% + 60px) -60px / 260px no-repeat, var(--ny) -60px 70px / 190px no-repeat, var(--navy); }
+  :root body .offer-top .cd div { background: rgb(6 14 42 / .75); border-color: rgb(245 197 66 / .35); }
+  :root body .offer-top .cd b { color: #FFE08A; }
+  :root body .tag-live { background: var(--gold); color: #3A2900; }
+  :root body .price-card.hl, :root body .promo-feat { border-color: var(--gold); }
+
+  @media (max-width: 760px) {
+    :root body .da-hero-light::after { opacity: .22; }
+    :root body .da-sec.dark, :root body .cta { background-size: 240px, 220px, auto, auto, auto; }
+  }
+</style>

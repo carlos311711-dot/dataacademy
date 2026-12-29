@@ -2,12 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Promos from "../components/Promos.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { WA, BROCHURE_SPEC, PROMO_CAMPAIGN } from "../data/academy";
+import { WA, BROCHURE_SPEC, PRICE, PROMO_CAMPAIGN } from "../data/academy";
 ---
 
 <BaseLayout
   title={`${PROMO_CAMPAIGN.title} | Data Academy`}
-  description={`${PROMO_CAMPAIGN.title} en clases en vivo de Data Academy: Especialización Data Analyst S/ 797, 1 curso S/ 199, Dúo S/ 389 y 3 cursos S/ 567.`}
+  description={`${PROMO_CAMPAIGN.title} en clases en vivo de Data Academy: Especialización Data Analyst S/ ${PRICE.spec}, 1 curso S/ 199, Dúo S/ 389 y 3 cursos S/ 567.`}
 >
   <section class="da-hero-light">
     <div class="da-wrap pg-hero">

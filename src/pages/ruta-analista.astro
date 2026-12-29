@@ -3,6 +3,7 @@ import YouTube from '../components/YouTube.astro';
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TeacherCard from "../components/TeacherCard.astro";
 import CtaBand from "../components/CtaBand.astro";
+import AnioNuevo from "../components/AnioNuevo.astro";
 import Promos from "../components/Promos.astro";
 import { WA, wa, PRICE, INICIO_ESPECIALIZACION, BROCHURE_SPEC, spec, specCourses, teachers, companies, companyLogos, toolIconMap, ecosystem, faq, pad } from "../data/academy";
 
@@ -17,6 +18,7 @@ const steps = [
 ---
 
 <BaseLayout title={`${spec.name} | Data Academy`} description={`${spec.lead} Preventa S/ ${PRICE.spec}.`}>
+  <AnioNuevo />
   <!-- Hero -->
   <section class="da-hero-light">
     <div class="da-wrap pg-hero">
@@ -35,7 +37,7 @@ const steps = [
 
       <div class="offer rv" style="--d:.14s">
         <div class="offer-top">
-          <div class="offer-row"><span>Inicio · 18 de enero</span><span class="tag-live">🎄 Precio navideño</span></div>
+          <div class="offer-row"><span>Inicio · 18 de enero</span><span class="tag-live">🎆 Precio Año Nuevo</span></div>
           <div class="cd" data-deadline={INICIO_ESPECIALIZACION}>
             <div><b data-u="d">--</b><span>días</span></div><div><b data-u="h">--</b><span>hrs</span></div><div><b data-u="m">--</b><span>min</span></div><div><b data-u="s">--</b><span>seg</span></div>
           </div>
@@ -340,8 +342,7 @@ const steps = [
   .trust span:first-child { color: var(--text-main); font-weight: 700; }
 
   .offer { max-width: 420px; justify-self: end; width: 100%; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--border-color); box-shadow: 0 40px 80px -40px rgba(6, 14, 42, .45); }
-  /* ponytail: toque navideño, borrar en enero */
-  .offer-top { padding: 20px 22px; color: #fff; background: radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.5px) 0 0 / 26px 26px, radial-gradient(circle, rgba(255,255,255,.2) 1px, transparent 1.5px) 13px 13px / 26px 26px, radial-gradient(300px 200px at 100% 0%, rgba(30, 82, 192, .7), transparent 60%), var(--navy); }
+  .offer-top { padding: 20px 22px; color: #fff; background: radial-gradient(300px 200px at 100% 0%, rgba(30, 82, 192, .7), transparent 60%), var(--navy); }
   .offer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
   .offer-body .offer-row { color: var(--text-muted); }
   .tag-live { padding: 2px 8px; border-radius: 999px; background: rgba(220, 38, 38, .2); color: #FCA5A5; }
