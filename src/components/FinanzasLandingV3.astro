@@ -8,9 +8,8 @@ const PRECIO_PEN = 39.90;
 const PRECIO_REGULAR_PEN = 100.00;
 const WHATSAPP_SOPORTE = 'https://wa.me/51986575257?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Plantilla%20de%20Finanzas%20Personales%20V3';
 
-// Video promocional oficial en TikTok (@medicenjhon0)
-const TIKTOK_VIDEO_ID = '7589111308054711570';
-const TIKTOK_VIDEO_URL = `https://www.tiktok.com/@medicenjhon0/video/${TIKTOK_VIDEO_ID}`;
+// Video promocional nativo MP4 (sin depender de TikTok)
+const PROMO_VIDEO_SRC = '/video/finanzas-personales-v3.mp4';
 
 // Plantilla COMPLETA limpia + Conector Apps Script v2
 const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1-LR7QnMumWxJ3qUMYuTt6V_65GfuCRQVN3J3846ukUA/edit';
@@ -22,10 +21,10 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Finanzas Personales V3 — Plantilla Automatizada + App Web · Data Academy</title>
+  <title>Finanzas Personales V3 — La Mejor Plantilla Automática de Finanzas Personales · Data Academy</title>
   <meta
     name="description"
-    content="La mejor plantilla de Finanzas Personales automatizada en Google Sheets + App Web. Lee tus pagos de Yape, Plin, BCP, BBVA, Interbank y Scotiabank desde Gmail."
+    content="Deja de anotar cada gasto a mano. Tus consumos con Yape, Plin, BCP, BBVA, Interbank o Scotiabank se registran solos en automático en tu plantilla de Excel de Finanzas Personales."
   />
   <script is:inline src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -128,15 +127,15 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
         <!-- Columna izquierda: Copy + Precio + Estrellas + CTAs -->
         <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dk-emeraldSoft border border-dk-emerald/30 text-[11px] font-bold uppercase tracking-wider text-dk-emerald">
-            <span>Google Sheets + App Web + Gmail Automático</span>
+            <span>Plantilla de Excel + App Web · 100% Automático</span>
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
-            La mejor plantilla de <span class="text-dk-emerald">Finanzas Personales</span> en piloto automático.
+            La mejor plantilla de Finanzas Personales <b class="text-white font-black">Automática</b>.
           </h1>
 
           <p class="text-sm sm:text-base text-dk-muted leading-relaxed max-w-xl mx-auto lg:mx-0">
-            Deja de anotar cada gasto a mano. Cada consumo con <b class="text-white">Yape, Plin, BCP, BBVA, Interbank o Scotiabank</b> se lee solo desde tu Gmail y actualiza tu <b class="text-white">Google Sheet y tu App Web</b> en segundos.
+            Deja de anotar cada gasto a mano. Tus consumos con <b class="text-white font-bold">Yape, Plin, BCP, BBVA, Interbank o Scotiabank se registran solos</b> y llegan a tu plantilla de Excel de Finanzas Personales.
           </p>
 
           <!-- Bloque de precio destacado estilo tarjeta Notion -->
@@ -167,7 +166,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
           </div>
         </div>
 
-        <!-- Columna derecha: Video Promocional de TikTok (Player v1 100% responsivo) -->
+        <!-- Columna derecha: Video Promocional Nativo MP4 (reproducción directa sin TikTok) -->
         <div class="lg:col-span-5 flex flex-col items-center">
           <div class="w-full max-w-[360px] rounded-3xl bg-dk-card border border-white/15 p-2.5 shadow-2xl shadow-black/60">
             <div class="flex items-center justify-between px-2 pb-2 text-[11px] text-dk-muted">
@@ -175,18 +174,27 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
                 <span class="w-2 h-2 rounded-full bg-dk-emerald animate-pulse"></span>
                 Mira cómo funciona en vivo
               </span>
-              <a href={TIKTOK_VIDEO_URL} target="_blank" rel="noopener noreferrer" class="text-dk-emerald font-bold hover:underline">
-                Ver en TikTok ↗
-              </a>
+              <button
+                type="button"
+                id="btn-toggle-sound"
+                onclick="const v=document.getElementById('hero-promo-video');v.muted=!v.muted;this.textContent=v.muted?'🔇 Activar sonido':'🔊 Sonido activo';"
+                class="text-dk-emerald font-bold hover:underline cursor-pointer"
+              >
+                🔇 Activar sonido
+              </button>
             </div>
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-white/10">
-              <iframe
-                src={`https://www.tiktok.com/player/v1/${TIKTOK_VIDEO_ID}?music_info=0&description=0&rel=0`}
-                title="Video promocional Finanzas Personales V3"
-                class="absolute inset-0 w-full h-full border-0"
-                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                allowfullscreen
-              ></iframe>
+              <video
+                id="hero-promo-video"
+                src={PROMO_VIDEO_SRC}
+                class="absolute inset-0 w-full h-full object-cover"
+                autoplay
+                muted
+                loop
+                playsinline
+                controls
+                preload="auto"
+              ></video>
             </div>
           </div>
         </div>
@@ -207,7 +215,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
             </li>
             <li class="flex items-start gap-2.5">
               <span class="text-dk-emerald font-extrabold mt-0.5">✓</span>
-              <span><b class="text-white">Automatización de correos Gmail:</b> lee tus consumos de Yape, Plin, BCP, BBVA, Interbank y Scotiabank cada 10 minutos y los clasifica solos en tu hoja <code class="text-dk-emerald">BD</code>.</span>
+              <span><b class="text-white font-bold">Registro en automático:</b> tus consumos con <b class="text-white font-bold">Yape, Plin, BCP, BBVA, Interbank o Scotiabank se registran solos</b> cada 10 minutos y se clasifican en tu hoja <code class="text-white font-bold">BD</code>.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="text-dk-emerald font-extrabold mt-0.5">✓</span>
@@ -355,7 +363,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
             <span>¿Tengo que anotar cada gasto manualmente?</span>
             <span class="chev text-dk-muted text-xs">▼</span>
           </summary>
-          <p class="text-xs text-dk-muted mt-2.5 leading-relaxed">No. Todos tus pagos con Yape, Plin y tarjetas (BCP, BBVA, Interbank y Scotiabank) que llegan a tu Gmail se registran y clasifican solos en tu Google Sheet. Solo anotas en 5 segundos si pagaste en efectivo.</p>
+          <p class="text-xs text-dk-muted mt-2.5 leading-relaxed">No. Todos tus consumos con <b class="text-white font-bold">Yape, Plin, BCP, BBVA, Interbank o Scotiabank se registran solos</b> y llegan en <b class="text-white font-bold">automático</b> a tu plantilla de Excel de Finanzas Personales. Solo anotas en 5 segundos si pagaste en efectivo.</p>
         </details>
 
         <details class="bg-dk-card rounded-2xl border border-white/10 p-4">
@@ -389,7 +397,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
           Finanzas Personales V3 · Data Academy
         </div>
         <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
-          Empieza hoy a controlar tu dinero <span class="text-dk-emerald">en piloto automático.</span>
+          Empieza hoy a controlar tu dinero en <b class="text-white font-black">automático</b>.
         </h2>
         <div class="flex items-center justify-center gap-3">
           <span class="text-sm text-dk-rose line-through num">S/ {PRECIO_REGULAR_PEN.toFixed(2)}</span>
@@ -431,22 +439,22 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
   <!-- =================================================================== -->
   <div id="view-demo" class="hidden min-h-screen pb-24">
     <div class="bg-[#10B981] text-[#052E16] text-center text-[11px] py-2 px-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-bold">
-      <span>🧪 <b>Demo Interactivo Finanzas Personales V3</b> · Edita cualquier número o guárdalo en tu Google Sheet</span>
+      <span>🧪 <b>Demo Interactivo Finanzas Personales V3</b> · 100% usable aquí en tu navegador (se guarda automáticamente)</span>
       <button type="button" onclick="salirDemo()" class="underline font-extrabold">← Volver a la landing</button>
     </div>
 
     <header class="sticky top-0 z-30 glass-dark border-b border-white/10">
       <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div class="flex items-center justify-between sm:justify-start gap-2">
-          <span class="px-3 py-1 rounded-full bg-dk-emeraldSoft text-dk-emerald text-xs font-extrabold">👤 Personal V3</span>
-          <a href={GOOGLE_SHEET_URL} target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/5 border border-white/10 text-dk-muted hover:text-white transition">
-            📊 Ver Sheet ↗
-          </a>
+          <span class="px-3 py-1 rounded-full bg-dk-emeraldSoft text-dk-emerald text-xs font-extrabold">👤 Personal V3 · Demo</span>
+          <button type="button" onclick="resetearDemo()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/5 border border-white/10 text-dk-muted hover:text-white transition">
+            ↺ Reiniciar demo
+          </button>
         </div>
 
         <nav class="grid grid-cols-5 sm:flex items-center gap-1">
           <button type="button" onclick="setDemoTab('mes')" id="dtab-mes" class="demo-tab-btn active px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition text-center">Este mes</button>
-          <button type="button" onclick="setDemoTab('registrar')" id="dtab-registrar" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Sheet</button>
+          <button type="button" onclick="setDemoTab('registrar')" id="dtab-registrar" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Registrar</button>
           <button type="button" onclick="setDemoTab('metas')" id="dtab-metas" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Metas</button>
           <button type="button" onclick="setDemoTab('historial')" id="dtab-historial" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Historial</button>
           <button type="button" onclick="setDemoTab('tarjetas')" id="dtab-tarjetas" class="demo-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-dk-muted hover:text-white transition text-center">Tarjetas</button>
@@ -540,12 +548,24 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
         </div>
       </section>
 
-      <!-- TAB 2: REGISTRAR EN SHEET -->
+      <!-- TAB 2: REGISTRAR MOVIMIENTO (100% LOCAL EN DEMO) -->
       <section id="panel-registrar" class="hidden space-y-4">
         <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-4">
-          <div>
-            <h3 class="font-extrabold text-base text-white">Prueba el envío directo a Google Sheets</h3>
-            <p class="text-xs text-dk-muted">Registra un movimiento de prueba y míralo llegar en vivo a la hoja <b>BD</b>.</p>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-white">Registrar movimiento</h3>
+              <p class="text-xs text-dk-muted">Agrega un ingreso o gasto y mira cómo se actualizan al instante tus indicadores, metas e historial.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-dk-muted">Modo local · sin Sheets</span>
+          </div>
+
+          <!-- Simulación rápida 1 clic -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-dk-muted mr-1">Prueba rápida:</span>
+            <button type="button" onclick="simularMovimientoDemo('EGRESO', 25, 'Almuerzo rápido', 'GASTOS_PERSONALES', 'YAPE')" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-white hover:border-dk-emerald/60 transition">⚡ Yape S/ 25</button>
+            <button type="button" onclick="simularMovimientoDemo('EGRESO', 65, 'Cena con amigos', 'DIVERSIÓN', 'BBVA/PLIN')" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-white hover:border-dk-emerald/60 transition">⚡ Plin S/ 65</button>
+            <button type="button" onclick="simularMovimientoDemo('EGRESO', 120, 'Compras supermercado', 'GASTOS_FIJOS', 'TC INTERBANK')" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-white hover:border-dk-emerald/60 transition">⚡ TC Interbank S/ 120</button>
+            <button type="button" onclick="simularMovimientoDemo('INGRESO', 300, 'Ingreso extra', 'SUELDO', 'BBVA/PLIN')" class="px-2.5 py-1 rounded-full bg-dk-emeraldSoft border border-dk-emerald/30 text-[11px] font-bold text-dk-emerald hover:brightness-110 transition">⚡ Ingreso +S/ 300</button>
           </div>
 
           <form id="form-mov-sheet" onsubmit="guardarMovimientoIndividual(event)" class="space-y-3">
@@ -580,7 +600,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
                   <option value="GASTOS_PERSONALES">GASTOS_PERSONALES</option>
                   <option value="DIVERSIÓN">DIVERSIÓN</option>
                   <option value="EDUCACIÓN">EDUCACIÓN</option>
-                  <option value="AHORRA ">AHORRA</option>
+                  <option value="AHORRA">AHORRA</option>
                   <option value="INVERSION">INVERSION</option>
                   <option value="SUELDO">SUELDO</option>
                 </select>
@@ -597,10 +617,18 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
               </label>
             </div>
             <button type="submit" id="btn-guardar-mov" class="w-full py-3.5 rounded-2xl bg-dk-emerald text-[#052E16] font-extrabold text-sm hover:brightness-110 transition">
-              💾 Enviar movimiento de prueba al Sheet
+              💾 Guardar movimiento en la demo
             </button>
             <p id="mov-status-msg" class="text-xs font-semibold hidden"></p>
           </form>
+        </div>
+
+        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-white">Últimos movimientos registrados</h4>
+            <button type="button" onclick="setDemoTab('mes')" class="text-xs font-bold text-dk-emerald hover:underline">Ver resumen →</button>
+          </div>
+          <div id="lista-movs-recientes" class="space-y-2"></div>
         </div>
       </section>
 
@@ -641,6 +669,14 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
 
       <!-- TAB 4: HISTORIAL -->
       <section id="panel-historial" class="hidden space-y-4">
+        <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-white">Tus movimientos registrados</h3>
+            <button type="button" onclick="setDemoTab('registrar')" class="text-xs font-bold text-dk-emerald hover:underline">+ Nuevo movimiento</button>
+          </div>
+          <div id="lista-movs-historial" class="space-y-2"></div>
+        </div>
+
         <div class="bg-dk-card rounded-2xl border border-white/10 p-5 space-y-4">
           <h3 class="font-extrabold text-base text-white">Evolución del trimestre</h3>
           <div class="overflow-x-auto">
@@ -655,9 +691,9 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/10 num">
-                <tr><td class="py-2.5 font-bold text-white">Octubre</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,610</td><td class="text-right text-dk-emerald font-bold">S/ 630</td><td class="text-right">S/ 1,260</td></tr>
-                <tr><td class="py-2.5 font-bold text-white">Noviembre</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,420</td><td class="text-right text-dk-emerald font-bold">S/ 765</td><td class="text-right">S/ 1,315</td></tr>
-                <tr><td class="py-2.5 font-bold text-white">Diciembre</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,350</td><td class="text-right text-dk-emerald font-bold">S/ 900</td><td class="text-right">S/ 1,250</td></tr>
+                <tr><td class="py-2.5 font-bold text-white">Hace 2 meses</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,610</td><td class="text-right text-dk-emerald font-bold">S/ 630</td><td class="text-right">S/ 1,260</td></tr>
+                <tr><td class="py-2.5 font-bold text-white">Mes pasado</td><td class="text-right">S/ 4,500</td><td class="text-right text-dk-rose">S/ 2,420</td><td class="text-right text-dk-emerald font-bold">S/ 765</td><td class="text-right">S/ 1,315</td></tr>
+                <tr class="bg-white/[0.03]"><td class="py-2.5 font-bold text-dk-emerald">Este mes (en vivo)</td><td id="hist-ing" class="text-right font-bold">S/ 4,500</td><td id="hist-gas" class="text-right text-dk-rose font-bold">S/ 2,350</td><td id="hist-aho" class="text-right text-dk-emerald font-bold">S/ 900</td><td id="hist-lib" class="text-right font-bold">S/ 1,250</td></tr>
               </tbody>
             </table>
           </div>
@@ -677,12 +713,31 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
       </section>
     </main>
 
-    <div class="fixed bottom-0 inset-x-0 z-30 glass-dark border-t border-white/10 pt-2.5 px-4 safe-bottom">
-      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-        <button type="button" onclick="salirDemo()" class="text-xs font-bold text-dk-muted hover:text-white">← Volver</button>
-        <button type="button" onclick="abrirModalCulqi()" class="px-5 py-2.5 rounded-full bg-dk-emerald text-[#052E16] text-xs font-extrabold hover:brightness-110 transition">
-          Obtener acceso real · S/ {PRECIO_PEN.toFixed(2)} →
-        </button>
+    <div class="fixed bottom-0 inset-x-0 z-30 glass-dark border-t border-white/10 pt-2 px-4 safe-bottom">
+      <div class="max-w-3xl mx-auto grid grid-cols-3 items-center gap-2">
+        <div class="flex justify-start">
+          <button type="button" onclick="salirDemo()" class="text-xs font-bold text-dk-muted hover:text-white transition">← Volver</button>
+        </div>
+
+        <div class="flex flex-col items-center -mt-6">
+          <button
+            type="button"
+            onclick="setDemoTab('registrar'); setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); const el = document.getElementById('mov-monto'); if (el) el.focus(); }, 60);"
+            aria-label="Registrar nuevo movimiento en demo"
+            class="w-14 h-14 rounded-full bg-dk-emerald text-[#052E16] shadow-xl shadow-emerald-500/35 border-4 border-[#0B0E14] hover:brightness-110 active:scale-95 transition flex items-center justify-center"
+          >
+            <svg class="w-7 h-7 block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+          <span class="text-[10px] font-bold text-dk-emerald mt-0.5">Nuevo</span>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="abrirModalCulqi()" class="px-3.5 sm:px-5 py-2.5 rounded-full bg-dk-emerald text-[#052E16] text-[11px] sm:text-xs font-extrabold hover:brightness-110 transition whitespace-nowrap">
+            Obtener · S/ {PRECIO_PEN.toFixed(2)} →
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -780,8 +835,10 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
     </div>
   </div>
 
-  <script is:inline define:vars={{ CULQI_PAYMENT_LINK, APPS_SCRIPT_URL }}>
-    let gastosDemo = [
+  <script is:inline define:vars={{ CULQI_PAYMENT_LINK }}>
+    const DEMO_STORAGE_KEY = 'da_finanzas_demo_v3';
+
+    const DEFAULT_GASTOS_DEMO = [
       { nombre: 'Alquiler / vivienda', categoria: 'GASTOS_FIJOS', cuenta: 'TRANSFERENCIA', monto: 1100 },
       { nombre: 'Supermercado y alimentación', categoria: 'GASTOS_FIJOS', cuenta: 'TC INTERBANK', monto: 550 },
       { nombre: 'Luz, agua e internet', categoria: 'GASTOS_FIJOS', cuenta: 'BBVA/PLIN', monto: 180 },
@@ -789,10 +846,68 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
       { nombre: 'Salidas y cafés', categoria: 'DIVERSIÓN', cuenta: 'TC BBVA', monto: 300 }
     ];
 
+    let gastosDemo = DEFAULT_GASTOS_DEMO.map(g => ({ ...g }));
+    let movsDemo = [];
+
     const fmt = (n) => 'S/ ' + Math.round(n).toLocaleString('es-PE');
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     function hoyISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function guardarEstadoDemo() {
+      try {
+        const state = {
+          ingPrincipal: Number(document.getElementById('in-ing-principal')?.value) || 0,
+          ingExtra: Number(document.getElementById('in-ing-extra')?.value) || 0,
+          ahoEmerg: Number(document.getElementById('in-aho-emerg')?.value) || 0,
+          ahoMeta: Number(document.getElementById('in-aho-meta')?.value) || 0,
+          m1Obj: Number(document.getElementById('meta-m1-obj')?.value) || 10000,
+          m1Tiene: Number(document.getElementById('meta-m1-tiene')?.value) || 3000,
+          m2Obj: Number(document.getElementById('meta-m2-obj')?.value) || 6000,
+          m2Tiene: Number(document.getElementById('meta-m2-tiene')?.value) || 2400,
+          gastosDemo,
+          movsDemo
+        };
+        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function cargarEstadoDemo() {
+      try {
+        const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (typeof s.ingPrincipal === 'number') document.getElementById('in-ing-principal').value = s.ingPrincipal;
+        if (typeof s.ingExtra === 'number') document.getElementById('in-ing-extra').value = s.ingExtra;
+        if (typeof s.ahoEmerg === 'number') document.getElementById('in-aho-emerg').value = s.ahoEmerg;
+        if (typeof s.ahoMeta === 'number') document.getElementById('in-aho-meta').value = s.ahoMeta;
+        if (typeof s.m1Obj === 'number') document.getElementById('meta-m1-obj').value = s.m1Obj;
+        if (typeof s.m1Tiene === 'number') document.getElementById('meta-m1-tiene').value = s.m1Tiene;
+        if (typeof s.m2Obj === 'number') document.getElementById('meta-m2-obj').value = s.m2Obj;
+        if (typeof s.m2Tiene === 'number') document.getElementById('meta-m2-tiene').value = s.m2Tiene;
+        if (Array.isArray(s.gastosDemo)) gastosDemo = s.gastosDemo;
+        if (Array.isArray(s.movsDemo)) movsDemo = s.movsDemo;
+      } catch {}
+    }
+
+    function resetearDemo() {
+      try { localStorage.removeItem(DEMO_STORAGE_KEY); } catch {}
+      document.getElementById('in-ing-principal').value = 3800;
+      document.getElementById('in-ing-extra').value = 700;
+      document.getElementById('in-aho-emerg').value = 500;
+      document.getElementById('in-aho-meta').value = 400;
+      document.getElementById('meta-m1-obj').value = 10000;
+      document.getElementById('meta-m1-tiene').value = 3000;
+      document.getElementById('meta-m2-obj').value = 6000;
+      document.getElementById('meta-m2-tiene').value = 2400;
+      gastosDemo = DEFAULT_GASTOS_DEMO.map(g => ({ ...g }));
+      movsDemo = [];
+      window.gastosDemo = gastosDemo;
+      renderGastosDemo();
+      renderMovsDemo();
+      recalcDemo();
     }
 
     function entrarDemo(tab) {
@@ -801,7 +916,10 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
       window.scrollTo({ top: 0, behavior: 'instant' });
       const f = document.getElementById('mov-fecha');
       if (f && !f.value) f.value = hoyISO();
+      cargarEstadoDemo();
+      window.gastosDemo = gastosDemo;
       renderGastosDemo();
+      renderMovsDemo();
       recalcDemo();
       setDemoTab(tab || 'mes');
     }
@@ -830,7 +948,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
       if (!cont) return;
       cont.innerHTML = gastosDemo.map((g, i) => `
         <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B0E14] border border-white/10">
-          <input type="text" value="${g.nombre.replace(/"/g, '&quot;')}" oninput="window.gastosDemo[${i}].nombre=this.value" class="min-w-0 flex-1 bg-transparent text-xs font-semibold text-white focus:outline-none" />
+          <input type="text" value="${esc(g.nombre)}" oninput="window.gastosDemo[${i}].nombre=this.value; window.guardarEstadoDemo()" class="min-w-0 flex-1 bg-transparent text-xs font-semibold text-white focus:outline-none" />
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="text-xs text-dk-muted">S/</span>
             <input type="number" value="${g.monto}" oninput="window.gastosDemo[${i}].monto=Number(this.value)||0; window.recalcDemo()" class="w-20 text-right font-bold text-xs bg-[#191F2E] text-white border border-white/15 rounded-lg px-2 py-1.5 num" />
@@ -838,6 +956,36 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
           </div>
         </div>
       `).join('');
+    }
+
+    function renderMovsDemo() {
+      const html = movsDemo.length === 0
+        ? '<p class="text-xs text-dk-muted py-2">Aún no registras movimientos en la demo. Usa el botón <b>+</b> o los botones de prueba rápida arriba.</p>'
+        : movsDemo.map((m, i) => {
+            const isIng = m.tipo_mov === 'INGRESO';
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B0E14] border border-white/10 text-xs">
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-white truncate">${esc(m.descripcion)}</div>
+                  <div class="text-[10px] text-dk-muted">${esc(m.fecha)} · ${esc(m.cuenta)} · ${esc(m.categoria)}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-extrabold num ${isIng ? 'text-dk-emerald' : 'text-dk-rose'}">${isIng ? '+' : '-'}S/ ${Number(m.monto).toFixed(2)}</span>
+                  <button type="button" onclick="window.eliminarMovDemo(${i})" aria-label="Eliminar movimiento" class="w-6 h-6 flex items-center justify-center rounded-lg text-dk-muted hover:text-dk-rose text-xs">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+      const r1 = document.getElementById('lista-movs-recientes');
+      const r2 = document.getElementById('lista-movs-historial');
+      if (r1) r1.innerHTML = html;
+      if (r2) r2.innerHTML = html;
+    }
+
+    function eliminarMovDemo(idx) {
+      movsDemo.splice(idx, 1);
+      renderMovsDemo();
+      recalcDemo();
     }
 
     function agregarGastoDemo() {
@@ -868,16 +1016,30 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
     function recalcDemo() {
       const i1 = Math.max(0, Number(document.getElementById('in-ing-principal').value) || 0);
       const i2 = Math.max(0, Number(document.getElementById('in-ing-extra').value) || 0);
-      const ing = i1 + i2;
-      const gas = gastosDemo.reduce((s, g) => s + (Number(g.monto) || 0), 0);
+      const movIng = movsDemo.filter(m => m.tipo_mov === 'INGRESO').reduce((s, m) => s + (Number(m.monto) || 0), 0);
+      const movAho = movsDemo.filter(m => m.tipo_mov === 'EGRESO' && (m.categoria === 'AHORRA' || m.categoria === 'INVERSION')).reduce((s, m) => s + (Number(m.monto) || 0), 0);
+      const movGas = movsDemo.filter(m => m.tipo_mov === 'EGRESO' && m.categoria !== 'AHORRA' && m.categoria !== 'INVERSION').reduce((s, m) => s + (Number(m.monto) || 0), 0);
+
+      const ing = i1 + i2 + movIng;
+      const gas = gastosDemo.reduce((s, g) => s + (Number(g.monto) || 0), 0) + movGas;
       const a1 = Math.max(0, Number(document.getElementById('in-aho-emerg').value) || 0);
-      const a2 = Math.max(0, Number(document.getElementById('in-aho-meta').value) || 0);
+      const a2 = Math.max(0, Number(document.getElementById('in-aho-meta').value) || 0) + movAho;
       const aho = a1 + a2;
       const lib = ing - gas - aho;
+
       document.getElementById('kpi-ing').textContent = fmt(ing);
       document.getElementById('kpi-gas').textContent = fmt(gas);
       document.getElementById('kpi-aho').textContent = fmt(aho);
       document.getElementById('kpi-lib').textContent = fmt(lib);
+
+      const hIng = document.getElementById('hist-ing');
+      if (hIng) {
+        hIng.textContent = fmt(ing);
+        document.getElementById('hist-gas').textContent = fmt(gas);
+        document.getElementById('hist-aho').textContent = fmt(aho);
+        document.getElementById('hist-lib').textContent = fmt(lib);
+      }
+
       const pctAho = ing > 0 ? (aho / ing) * 100 : 0;
       const pctGas = ing > 0 ? (gas / ing) * 100 : 0;
       document.getElementById('lbl-ahorro-pct').textContent = `Ahorras el ${pctAho.toFixed(1)}% de tus ingresos`;
@@ -886,38 +1048,39 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
         `Tus gastos representan el <b class="text-white">${pctGas.toFixed(0)}%</b> de tus ingresos y tu ahorro el <b class="text-dk-emerald">${pctAho.toFixed(1)}%</b>. Te quedan <b class="text-white">${fmt(lib)}</b> libres este mes.`;
       renderMeta('meta-m1', a1);
       renderMeta('meta-m2', a2);
+      guardarEstadoDemo();
     }
 
-    async function guardarMovimientoIndividual(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-guardar-mov');
+    function registrarMovLocal(mov) {
+      movsDemo.unshift(mov);
+      renderMovsDemo();
+      recalcDemo();
       const msg = document.getElementById('mov-status-msg');
+      if (msg) {
+        msg.classList.remove('hidden');
+        msg.className = 'text-xs font-bold text-dk-emerald';
+        msg.textContent = `✅ Guardado en la demo: ${mov.tipo_mov} · S/ ${mov.monto.toFixed(2)} (${mov.descripcion}). Tus indicadores se actualizaron al instante.`;
+      }
+    }
+
+    function simularMovimientoDemo(tipo_mov, monto, descripcion, categoria, cuenta) {
+      registrarMovLocal({ tipo_mov, monto, descripcion, fecha: hoyISO(), categoria, cuenta });
+    }
+
+    function guardarMovimientoIndividual(e) {
+      e.preventDefault();
       const mov = {
         tipo_mov: document.getElementById('mov-tipo').value,
         monto: Number(document.getElementById('mov-monto').value) || 0,
         descripcion: document.getElementById('mov-desc').value.trim(),
         fecha: document.getElementById('mov-fecha').value || hoyISO(),
-        categoria: document.getElementById('mov-cat').value,
+        categoria: document.getElementById('mov-cat').value.trim(),
         cuenta: document.getElementById('mov-cuenta').value
       };
-      btn.disabled = true;
-      btn.textContent = '⏳ Enviando a Google Sheets...';
-      msg.classList.remove('hidden');
-      msg.className = 'text-xs font-semibold text-dk-muted';
-      msg.textContent = 'Guardando en BD...';
-      try {
-        await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'guardar', movimiento: mov }) });
-        msg.className = 'text-xs font-bold text-dk-emerald';
-        msg.textContent = `✅ Enviado a BD: ${mov.tipo_mov} · S/ ${mov.monto.toFixed(2)} (${mov.descripcion}).`;
-        document.getElementById('mov-monto').value = '';
-        document.getElementById('mov-desc').value = '';
-      } catch (err) {
-        msg.className = 'text-xs font-semibold text-dk-rose';
-        msg.textContent = '⚠️ ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '💾 Enviar movimiento de prueba al Sheet';
-      }
+      if (mov.monto <= 0 || !mov.descripcion) return;
+      registrarMovLocal(mov);
+      document.getElementById('mov-monto').value = '';
+      document.getElementById('mov-desc').value = '';
     }
 
     function setStepPills(step) {
@@ -958,6 +1121,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPzfZOT0Dm_JD_
     Object.assign(window, {
       gastosDemo, entrarDemo, salirDemo, setDemoTab, renderGastosDemo,
       agregarGastoDemo, recalcDemo, guardarMovimientoIndividual,
+      simularMovimientoDemo, eliminarMovDemo, guardarEstadoDemo, resetearDemo,
       abrirModalCulqi, cerrarModalCulqi, volverPaso1, irAPagoCulqi
     });
 
