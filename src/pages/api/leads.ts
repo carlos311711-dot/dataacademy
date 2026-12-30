@@ -28,6 +28,8 @@ export const POST: APIRoute = async ({ request }) => {
   const correo = String(raw?.correo ?? "").trim().slice(0, 160);
   const situacion = String(raw?.situacion ?? "").trim();
   const recurso = String(raw?.recurso ?? "").trim().slice(0, 120) || "Recurso Gratuito";
+  const tool = String(raw?.tool ?? "").trim().slice(0, 40) || "";
+  const materialUrl = String(raw?.materialUrl ?? "").trim().slice(0, 300) || "";
   const origen = String(raw?.origen ?? "").trim().slice(0, 120) || "/recursos";
 
   if (!nombre || nombre.length < 2) {
@@ -60,6 +62,8 @@ export const POST: APIRoute = async ({ request }) => {
     nivel: situacion,
     estado: "Nuevo",
     notas: `Registro desde ${origen}`,
+    tool,
+    materialUrl,
     fechaHora,
   };
 
