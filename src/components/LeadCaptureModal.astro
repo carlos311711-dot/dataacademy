@@ -1,7 +1,12 @@
 ---
-import { GOOGLE_SCRIPT_URL } from "../data/recursos";
+import { CHULETAS, DRIVE_FOLDER_URL, GOOGLE_SCRIPT_URL } from "../data/recursos";
 import { SQL_LEAD_SITUATIONS } from "../data/sqlChuletas";
 import { PRICE, spec } from "../data/academy";
+
+const RESOURCE_DISCOUNT_PRICE = 189;
+const CHULETA_URLS = Object.fromEntries(
+  CHULETAS.map((c) => [c.id.toLowerCase(), c.driveUrl])
+);
 ---
 
 <dialog id="lead-resource-modal" class="lr-modal" aria-labelledby="lr-modal-title">
@@ -23,7 +28,7 @@ import { PRICE, spec } from "../data/academy";
       <!-- Paso 1: Formulario de 3 campos (sin teléfono, sin descarga directa de PDF) -->
       <form id="lr-form" class="lr-form" novalidate>
         <p class="lr-intro">
-          Déjanos estos <strong>3 datos</strong> para enviarte la información completa de las clases y desbloquear el acceso a <b id="lr-resource-label">este módulo</b>.
+          Déjanos estos <strong>3 datos</strong> y te enviamos el material de <b id="lr-resource-label">este recurso</b> directo a tu correo.
         </p>
 
         <div class="lr-field">
@@ -68,12 +73,12 @@ import { PRICE, spec } from "../data/academy";
 
         <button type="submit" id="lr-submit" class="da-btn lr-submit">
           <i class="fas fa-paper-plane" aria-hidden="true"></i>
-          <span>Recibir info y ver cómo desbloquear</span>
+          <span>Enviar material a mi correo</span>
         </button>
 
         <p class="lr-privacy">
           <i class="fas fa-shield-halved" aria-hidden="true"></i>
-          No pedimos teléfono. Te enviaremos información de las clases y acceso al programa completo.
+          No pedimos teléfono. Te enviamos el enlace del material a tu correo al instante.
         </p>
       </form>
 
@@ -82,16 +87,16 @@ import { PRICE, spec } from "../data/academy";
         <div class="lr-ok-badge">
           <i class="fas fa-check" aria-hidden="true"></i>
         </div>
-        <h4 id="lr-greeting">¡Listo! Recibimos tus datos</h4>
+        <h4 id="lr-greeting">¡Listo! Ya te enviamos el material a tu correo</h4>
         <p class="lr-ok-sub" id="lr-ok-sub">
-          Las guías completas, ejercicios guiados y clases en vivo son exclusivas para alumnos inscritos en el curso.
+          Revisa tu bandeja de entrada (o spam). Si quieres aprender con profe en vivo y casos reales, te dejamos un descuento exclusivo en el curso.
         </p>
 
         <div class="lr-offer-box">
-          <span class="lr-offer-k">Preventa exclusiva · Clases en vivo</span>
+          <span class="lr-offer-k">Descuento exclusivo · Clases con profe en vivo</span>
           <div class="lr-offer-price">
-            <b>S/ {PRICE.course}</b>
-            <s>Antes S/ {PRICE.courseRegular}</s>
+            <b>S/ {RESOURCE_DISCOUNT_PRICE}</b>
+            <s>Antes S/ {PRICE.course}</s>
             <em>Separa con S/ {PRICE.deposit}</em>
           </div>
         </div>
@@ -121,7 +126,7 @@ import { PRICE, spec } from "../data/academy";
   </div>
 </dialog>
 
-<script define:vars={{ GOOGLE_SCRIPT_URL, PRICE_COURSE: PRICE.course }}>
+<script define:vars={{ GOOGLE_SCRIPT_URL, PRICE_DISCOUNT: RESOURCE_DISCOUNT_PRICE, CHULETA_URLS, DRIVE_FOLDER_URL }}>
   const modal = document.getElementById("lead-resource-modal");
   const closeBtn = document.getElementById("lr-close");
   const form = document.getElementById("lr-form");
@@ -167,14 +172,25 @@ import { PRICE, spec } from "../data/academy";
     errorBox.hidden = false;
   }
 
+  function resolveMaterialUrl(res) {
+    if (res?.driveUrl) return res.driveUrl;
+    const key = String(res?.id || res?.tool || "").toLowerCase().replace(/\s+/g, "");
+    if (CHULETA_URLS[key]) return CHULETA_URLS[key];
+    if (key.includes("sql")) return CHULETA_URLS.sql || DRIVE_FOLDER_URL;
+    if (key.includes("powerbi") || key.includes("pbi")) return CHULETA_URLS.powerbi || DRIVE_FOLDER_URL;
+    if (key.includes("python")) return CHULETA_URLS.python || DRIVE_FOLDER_URL;
+    if (key.includes("excel")) return CHULETA_URLS.excel || DRIVE_FOLDER_URL;
+    return DRIVE_FOLDER_URL;
+  }
+
   function applySuccessView(nombre, situacion) {
     const firstName = nombre.trim().split(/\s+/)[0] || nombre.trim();
-    greetingEl.textContent = `¡Listo, ${firstName}! Ya registramos tu interés`;
-    okSubEl.textContent = `Para desbloquear el material completo de ${currentResource.tool}, casos reales y clases en vivo con docente, inscríbete al curso o escríbenos por WhatsApp.`;
+    greetingEl.textContent = `¡Listo, ${firstName}! Ya te mandamos el material a tu correo`;
+    okSubEl.textContent = `Revisa tu bandeja de entrada (o spam) para abrir ${currentResource.title}. Si quieres aprender ${currentResource.tool} con profe en vivo y casos reales, te dejamos un descuento exclusivo en el curso a S/ ${PRICE_DISCOUNT}.`;
     courseLink.href = currentResource.courseHref || "/cursos";
     courseText.textContent = currentResource.courseLabel || `Ver curso de ${currentResource.tool}`;
 
-    const waMsg = `Hola, soy ${nombre} (${situacion}). Estuve viendo el paso a paso de ${currentResource.title} en /recursos y quiero desbloquear el contenido completo inscribiéndome al curso de ${currentResource.tool} (S/ ${PRICE_COURSE}).`;
+    const waMsg = `Hola, soy ${nombre} (${situacion}). Acabo de pedir ${currentResource.title} en /recursos y quiero aprovechar el descuento exclusivo del curso de ${currentResource.tool} con profe en vivo a S/ ${PRICE_DISCOUNT}.`;
     waCta.href = `https://api.whatsapp.com/send/?phone=51986575257&text=${encodeURIComponent(waMsg)}&type=phone_number&app_absent=0`;
 
     form.hidden = true;
@@ -249,11 +265,15 @@ import { PRICE, spec } from "../data/academy";
       second: "2-digit",
     });
 
+    const materialUrl = resolveMaterialUrl(currentResource);
     const record = {
       nombre,
       correo,
       situacion,
       recurso: `Guía interactiva: ${currentResource.title}`,
+      tool: currentResource.tool || "SQL",
+      materialUrl,
+      origen: window.location.pathname || "/recursos",
       fechaHora: now,
     };
 
@@ -285,7 +305,9 @@ import { PRICE, spec } from "../data/academy";
           horario: "",
           nivel: situacion,
           estado: "Nuevo",
-          notas: "Bloqueo de guía paso a paso en /recursos (sin descarga PDF)",
+          notas: "Solicitud de material en /recursos (descuento S/ 189)",
+          materialUrl,
+          tool: currentResource.tool || "SQL",
           fechaHora: now,
         };
         const params = new URLSearchParams(legacyPayload);
@@ -299,7 +321,7 @@ import { PRICE, spec } from "../data/academy";
     }
 
     submitBtn.disabled = false;
-    if (btnText) btnText.textContent = "Recibir info y ver cómo desbloquear";
+    if (btnText) btnText.textContent = "Enviar material a mi correo";
     applySuccessView(nombre, situacion);
   });
 </script>

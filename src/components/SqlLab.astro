@@ -171,7 +171,13 @@ const waSqlLab = wa(
       <div class="lab-code-panel">
         <div class="lab-code-head">
           <span>Consulta SQL</span>
-          <small>Línea activa resaltada</small>
+          <div class="lab-code-actions">
+            <small>Línea activa resaltada</small>
+            <button type="button" id="lab-copy-sql" class="lab-copy-btn" title="Copiar consulta SQL">
+              <i class="far fa-copy" aria-hidden="true"></i>
+              <span>Copiar</span>
+            </button>
+          </div>
         </div>
         <pre class="lab-code" id="lab-code" aria-label="Código SQL paso a paso"></pre>
       </div>
@@ -450,6 +456,7 @@ const waSqlLab = wa(
   const presetsLabel = document.getElementById("lab-presets-label")!;
 
   const codeEl = document.getElementById("lab-code")!;
+  const copySqlBtn = document.getElementById("lab-copy-sql") as HTMLButtonElement | null;
   const stepPillEl = document.getElementById("lab-step-pill")!;
   const opChipEl = document.getElementById("lab-op-chip")!;
   const explainEl = document.getElementById("lab-explain-text")!;
@@ -535,6 +542,15 @@ const waSqlLab = wa(
     pendingNav = target;
     gateError.hidden = true;
     gateError.textContent = "";
+    try {
+      const saved = JSON.parse(localStorage.getItem("recursos_leads_data_academy") || "[]");
+      const last = Array.isArray(saved) ? saved[saved.length - 1] : null;
+      if (last) {
+        if (!gateNombre.value && last.nombre) gateNombre.value = last.nombre;
+        if (!gateCorreo.value && last.correo) gateCorreo.value = last.correo;
+        if (!gateSituacion.value && last.situacion) gateSituacion.value = last.situacion;
+      }
+    } catch {}
     gateModal.showModal();
     setTimeout(() => gateNombre.focus(), 60);
   }
@@ -1025,6 +1041,43 @@ const waSqlLab = wa(
     else startPlay();
   });
 
+  // Botón copiar consulta SQL
+  copySqlBtn?.addEventListener("click", async () => {
+    const preset = modules[activeModIdx]?.presets[activePresetIdx];
+    if (!preset) return;
+    const text = preset.codeLines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      const span = copySqlBtn.querySelector("span");
+      const ico = copySqlBtn.querySelector("i");
+      if (span) span.textContent = "¡Copiado!";
+      if (ico) ico.className = "fas fa-check";
+      copySqlBtn.classList.add("is-copied");
+      window.setTimeout(() => {
+        if (span) span.textContent = "Copiar";
+        if (ico) ico.className = "far fa-copy";
+        copySqlBtn.classList.remove("is-copied");
+      }, 1800);
+    } catch {}
+  });
+
+  // Atajos de teclado: ← anterior, → siguiente, Espacio Play/Pausa
+  window.addEventListener("keydown", (e) => {
+    if (gateModal?.open) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      nextBtn.click();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (!prevBtn.disabled) prevBtn.click();
+    } else if (e.key === " ") {
+      e.preventDefault();
+      playBtn.click();
+    }
+  });
+
   // Eventos del Lead Gate Modal
   gateCloseBtn?.addEventListener("click", () => gateModal.close());
   gateModal?.addEventListener("click", (e) => {
@@ -1077,7 +1130,7 @@ const waSqlLab = wa(
       correo,
       situacion,
       recurso: "Chuletas Interactivas SQL (Lead Gate)",
-      origen: "/recursos#laboratorio-sql",
+      origen: window.location.pathname || "/sql-interactivo",
       fechaHora: now,
     };
 
@@ -1102,7 +1155,7 @@ const waSqlLab = wa(
           horario: "",
           nivel: situacion,
           estado: "Nuevo",
-          notas: "Desbloqueo Chuletas SQL en /recursos",
+          notas: `Desbloqueo Chuletas SQL en ${window.location.pathname || "/sql-interactivo"}`,
           fechaHora: now,
         };
         const params = new URLSearchParams(legacyPayload);
@@ -1818,6 +1871,33 @@ const waSqlLab = wa(
   .lab-code-head small {
     font-weight: 500;
     color: #64748B;
+  }
+  .lab-code-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    background: #ffffff;
+    color: var(--navy);
+    font: 600 10.5px "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    transition: border-color 0.16s, color 0.16s, background 0.16s;
+  }
+  .lab-copy-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+  .lab-copy-btn.is-copied {
+    background: #ECFDF5;
+    border-color: #6EE7B7;
+    color: #047857;
   }
   .lab-code {
     margin: 0;

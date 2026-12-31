@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import YouTube from '../../components/YouTube.astro';
 ---
 
 <BaseLayout
@@ -59,6 +60,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     <div class="container detail-container">
       <div class="detail-grid">
         <div class="info-side">
+          <YouTube id="rgyiUkSxkPg" title="SQL for Data Analyst" />
           <h3 class="detail-section-title">
             <i class="fas fa-book-open"></i> Temario del Curso
           </h3>
@@ -125,32 +127,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
           <h3 class="detail-section-title">
             <i class="fas fa-download"></i> Descargar Brochure
           </h3>
-          <p
-            style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;"
-          >
-            Haz clic en la imagen para abrir el brochure en PDF desde Google
-            Drive.
-          </p>
-          <a
-            href="https://drive.google.com/file/d/1gNTFthoxtoKtPMRIiUO7ccQkpJYN4Zlk/view?usp=sharing"
-            target="_blank"
-            class="detail-image-wrapper"
-          >
-            <picture>
-              <source
-                srcset="/img/projects/sql_project.webp"
-                type="image/webp"
-              />
-              <img
-                loading="lazy"
-                src="/img/projects/sql_project.png"
-                alt="Brochure SQL"
-              />
-            </picture>
-            <div class="image-overlay-msg">
-              <i class="fab fa-google-drive"></i> Ver en Google Drive
-            </div>
-          </a>
           <a
             href="https://drive.google.com/file/d/1gNTFthoxtoKtPMRIiUO7ccQkpJYN4Zlk/view?usp=sharing"
             target="_blank"

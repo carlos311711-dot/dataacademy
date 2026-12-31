@@ -12,4 +12,6 @@ assert.equal(
   cursosTexto([...rows, { curso: "", inicio: "", horario: "x" }]),
   '- curso: EXCEL | inicio: 11/12/2026 | horario: LUN\n- curso: SQL | inicio: 04/01/2027 | horario: JUE: 8 PM SAB: 6 "PM"',
 );
+// columnas internas no llegan al prompt
+assert.equal(cursosTexto([{ curso: "SQL", "nombre classroom": "secreto", inicio: "01/01/2027" }]), "- curso: SQL | inicio: 01/01/2027");
 console.log("sheet ok");

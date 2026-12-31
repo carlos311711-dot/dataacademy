@@ -1,0 +1,51 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SqlLab from "../components/SqlLab.astro";
+---
+
+<BaseLayout
+  title="SQL Interactivo | Data Academy"
+  description="Laboratorio interactivo paso a paso de SQL con datasets reales (Ventas_Diarias y BD_BANCO)."
+  noindex={true}
+>
+  <section class="da-hero-light sqli-hero">
+    <div class="da-wrap">
+      <div class="sqli-top-links">
+        <a href="/recursos" class="sqli-back">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          Volver a Recursos y Chuletas
+        </a>
+        <a href="/recursos/sql" class="sqli-chuleta-link">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          Ver Chuleta Visual SQL
+        </a>
+      </div>
+      <span class="da-kicker">Acceso directo · Laboratorio SQL</span>
+      <h1 class="da-h1">
+        Entiende cómo piensa SQL <span class="da-pill">paso a paso.</span>
+      </h1>
+      <p class="da-lead">
+        Datasets y consultas reales del curso <strong>SQL for Data Analyst</strong>: Retail Doña Irene (<code>Ventas_Diarias</code>) y Banca (<code>BD_BANCO</code>). Haz clic en cualquier fila para inspeccionarla.
+      </p>
+    </div>
+  </section>
+
+  <section class="da-sec soft sqli-sec">
+    <div class="da-wrap" id="laboratorio-sql">
+      <SqlLab />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sqli-hero { padding: 30px 0 28px; }
+  .sqli-top-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .sqli-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text-muted); text-decoration: none; }
+  .sqli-back:hover { color: var(--primary-color); }
+  .sqli-chuleta-link { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; border: 1px solid #D5E0EC; background: #fff; color: var(--navy); font-size: 12px; font-weight: 700; text-decoration: none; transition: border-color 0.16s ease, color 0.16s ease; }
+  .sqli-chuleta-link:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .sqli-hero .da-h1 { margin-top: 8px; font-size: clamp(1.85rem, 4.2vw, 2.75rem); }
+  .sqli-hero .da-lead { margin-top: 10px; max-width: 680px; font-size: 15.5px; }
+  .sqli-hero code { font-family: var(--font-mono); font-size: 13px; padding: 1px 6px; border-radius: 5px; background: #E8F0F7; color: var(--navy); }
+  .sqli-sec { padding: 40px 0 72px; }
+</style>

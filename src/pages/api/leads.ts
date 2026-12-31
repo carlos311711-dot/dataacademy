@@ -1,10 +1,14 @@
 import type { APIRoute } from "astro";
 import { GOOGLE_SCRIPT_URL, SITUATION_OPTIONS } from "../../data/recursos";
+import { SQL_LEAD_SITUATIONS } from "../../data/sqlChuletas";
 
 export const prerender = false;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ALLOWED_SITUATIONS = new Set<string>(SITUATION_OPTIONS);
+const ALLOWED_SITUATIONS = new Set<string>([
+  ...SITUATION_OPTIONS,
+  ...SQL_LEAD_SITUATIONS,
+]);
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -24,6 +28,9 @@ export const POST: APIRoute = async ({ request }) => {
   const correo = String(raw?.correo ?? "").trim().slice(0, 160);
   const situacion = String(raw?.situacion ?? "").trim();
   const recurso = String(raw?.recurso ?? "").trim().slice(0, 120) || "Recurso Gratuito";
+  const tool = String(raw?.tool ?? "").trim().slice(0, 40) || "";
+  const materialUrl = String(raw?.materialUrl ?? "").trim().slice(0, 300) || "";
+  const origen = String(raw?.origen ?? "").trim().slice(0, 120) || "/recursos";
 
   if (!nombre || nombre.length < 2) {
     return json({ ok: false, error: "invalid_nombre" }, 400);
@@ -50,11 +57,13 @@ export const POST: APIRoute = async ({ request }) => {
     telefono: "",
     correo,
     curso: `Recurso: ${recurso}`,
-    preferencia: "Lead Magnet PDF",
+    preferencia: origen.includes("sql-interactivo") ? "Laboratorio SQL Interactivo" : "Recursos Gratuitos",
     horario: "",
     nivel: situacion,
     estado: "Nuevo",
-    notas: "Descarga desde /recursos",
+    notas: `Registro desde ${origen}`,
+    tool,
+    materialUrl,
     fechaHora,
   };
 
